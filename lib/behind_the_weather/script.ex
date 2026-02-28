@@ -13,7 +13,8 @@ defmodule BehindTheWeather.Script do
            headers: [
              {"authorization", "Bearer #{api_key}"},
              {"content-type", "application/json"}
-           ]
+           ],
+           receive_timeout: 10_000
          ) do
       {:ok, %{status: 200, body: %{"choices" => [%{"message" => %{"content" => content}} | _]}}} ->
         {:ok, content}

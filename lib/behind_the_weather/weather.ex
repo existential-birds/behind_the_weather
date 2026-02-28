@@ -36,7 +36,7 @@ defmodule BehindTheWeather.Weather do
   defp fetch_point(lat, lon) do
     url = "#{@nws_base}/points/#{lat},#{lon}"
 
-    case Req.get(url, headers: [@user_agent]) do
+    case Req.get(url, headers: [@user_agent], receive_timeout: 5_000) do
       {:ok, %{status: 200, body: body}} -> {:ok, body}
       {:ok, %{status: status}} -> {:error, {:nws_error, status}}
       {:error, reason} -> {:error, reason}
@@ -44,7 +44,7 @@ defmodule BehindTheWeather.Weather do
   end
 
   defp fetch_forecast(url) do
-    case Req.get(url, headers: [@user_agent]) do
+    case Req.get(url, headers: [@user_agent], receive_timeout: 5_000) do
       {:ok, %{status: 200, body: body}} -> {:ok, body}
       {:ok, %{status: status}} -> {:error, {:nws_error, status}}
       {:error, reason} -> {:error, reason}
