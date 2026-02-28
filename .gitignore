@@ -37,6 +37,14 @@ npm-debug.log
 
 # Environment variables
 .env
+.env.*
+!.env.example
+
+# Certificates and keys
+*.pem
+*.key
+*.p12
+*.pfx
 
 
 # Worktrees
