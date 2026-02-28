@@ -51,7 +51,7 @@ defmodule BehindTheWeather.Script do
     Use the signature storytelling style — building tension, dramatic pauses, emotional stakes. \
     Make the weather sound like the greatest story ever told. \
     Keep it under 45 seconds when read aloud (approximately 120 words). \
-    End with a warm sign-off. \
+    Do NOT include any sign-off or closing line — one will be added separately. \
     Output ONLY the narration script, no stage directions or annotations.
     """
   end

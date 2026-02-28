@@ -85,6 +85,7 @@ defmodule BehindTheWeatherWeb.TwilioController do
         <?xml version="1.0" encoding="UTF-8"?>
         <Response>
           <Play>#{host}/audio/#{audio_id}</Play>
+          <Pause length="1"/>
           <Say voice="Polly.Matthew">This has been Behind the Weather. Stay dry out there.</Say>
           <Hangup/>
         </Response>
