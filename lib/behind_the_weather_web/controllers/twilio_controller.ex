@@ -14,7 +14,7 @@ defmodule BehindTheWeatherWeb.TwilioController do
     twiml = """
     <?xml version="1.0" encoding="UTF-8"?>
     <Response>
-      <Say voice="Polly.Matthew">Welcome to Behind the Weather. Enter your 5-digit zip code, followed by the pound sign.</Say>
+      <Say voice="Polly.Matthew">Welcome to Existential Birds Weather service. Please enter your 5-digit zip code.</Say>
       <Gather numDigits="5" action="/webhooks/twilio/gather" method="POST"/>
       <Say>We didn't receive any input. Goodbye.</Say>
       <Hangup/>
@@ -86,7 +86,7 @@ defmodule BehindTheWeatherWeb.TwilioController do
         <Response>
           <Play>#{host}/audio/#{audio_id}</Play>
           <Pause length="1"/>
-          <Say voice="Polly.Matthew">This has been Behind the Weather. Stay dry out there.</Say>
+          <Say voice="Polly.Matthew">Goodbye, and thanks for all the fish.</Say>
           <Hangup/>
         </Response>
         """
