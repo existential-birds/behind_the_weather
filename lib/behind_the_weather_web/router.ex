@@ -26,6 +26,7 @@ defmodule BehindTheWeatherWeb.Router do
     pipe_through :webhook
     post "/voice", TwilioController, :voice
     post "/gather", TwilioController, :gather
+    post "/forecast", TwilioController, :forecast
   end
 
   scope "/audio", BehindTheWeatherWeb do

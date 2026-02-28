@@ -1,6 +1,8 @@
 defmodule BehindTheWeatherWeb.TwilioControllerTest do
   use BehindTheWeatherWeb.ConnCase
 
+  alias BehindTheWeather.PendingForecasts
+
   describe "POST /webhooks/twilio/voice" do
     test "returns TwiML with Gather for zip code", %{conn: conn} do
       conn = post(conn, "/webhooks/twilio/voice")
@@ -14,11 +16,53 @@ defmodule BehindTheWeatherWeb.TwilioControllerTest do
 
   describe "POST /webhooks/twilio/gather" do
     test "returns error TwiML for invalid zip code", %{conn: conn} do
-      conn = post(conn, "/webhooks/twilio/gather", %{"Digits" => "00000"})
+      conn = post(conn, "/webhooks/twilio/gather", %{"Digits" => "00000", "CallSid" => "CA123"})
       body = response(conn, 200)
       assert body =~ "<Response>"
       assert body =~ "<Say"
       assert body =~ "<Redirect"
+    end
+
+    test "returns hold music TwiML for valid zip code", %{conn: conn} do
+      conn = post(conn, "/webhooks/twilio/gather", %{"Digits" => "10001", "CallSid" => "CA456"})
+      body = response(conn, 200)
+      assert body =~ "<Response>"
+      assert body =~ "<Play"
+      assert body =~ ~s(loop="0")
+      assert body =~ "polycom_hold.mp3"
+      assert body =~ "Stand by"
+    end
+
+    test "returns error TwiML when no digits provided", %{conn: conn} do
+      conn = post(conn, "/webhooks/twilio/gather", %{})
+      body = response(conn, 200)
+      assert body =~ "Something went wrong"
+      assert body =~ "<Redirect"
+    end
+  end
+
+  describe "POST /webhooks/twilio/forecast" do
+    test "plays forecast audio when pending forecast exists", %{conn: conn} do
+      call_sid = "CA789"
+      audio_id = "test-audio-id"
+      PendingForecasts.store(call_sid, audio_id)
+
+      conn = post(conn, "/webhooks/twilio/forecast", %{"CallSid" => call_sid})
+      body = response(conn, 200)
+      assert body =~ "<Play>"
+      assert body =~ audio_id
+      assert body =~ "Behind the Weather"
+      assert body =~ "<Hangup/>"
+
+      # Verify cleanup
+      assert PendingForecasts.lookup(call_sid) == :error
+    end
+
+    test "returns error TwiML when no pending forecast", %{conn: conn} do
+      conn = post(conn, "/webhooks/twilio/forecast", %{"CallSid" => "CA_UNKNOWN"})
+      body = response(conn, 200)
+      assert body =~ "something went wrong"
+      assert body =~ "<Hangup/>"
     end
   end
 
