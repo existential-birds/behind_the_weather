@@ -29,7 +29,7 @@ defmodule BehindTheWeatherWeb.TwilioControllerTest do
       assert body =~ "<Response>"
       assert body =~ "<Play"
       assert body =~ ~s(loop="0")
-      assert body =~ "polycom_hold.mp3"
+      assert body =~ "intro_music.mp3"
       assert body =~ "standby.mp3"
     end
 

@@ -42,7 +42,7 @@ defmodule BehindTheWeatherWeb.TwilioController do
         <?xml version="1.0" encoding="UTF-8"?>
         <Response>
           <Play>#{host}/audio/standby.mp3</Play>
-          <Play loop="0">#{host}/audio/polycom_hold.mp3</Play>
+          <Play loop="0">#{host}/audio/intro_music.mp3</Play>
         </Response>
         """
 
