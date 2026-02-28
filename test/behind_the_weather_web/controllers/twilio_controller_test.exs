@@ -55,8 +55,7 @@ defmodule BehindTheWeatherWeb.TwilioControllerTest do
       assert body =~ "intro_music.mp3"
     end
 
-    @tag :external
-    test "handles unresolvable speech with error or fallback", %{conn: conn} do
+    test "returns hold music TwiML for any speech input", %{conn: conn} do
       conn =
         post(conn, "/webhooks/twilio/gather", %{
           "SpeechResult" => "asdfghjkl",
@@ -65,8 +64,8 @@ defmodule BehindTheWeatherWeb.TwilioControllerTest do
 
       body = response(conn, 200)
       assert body =~ "<Response>"
-      # LLM may resolve to a location (standby) or fail (invalid_zip)
-      assert body =~ "standby.mp3" or body =~ "invalid_zip.mp3"
+      assert body =~ "standby.mp3"
+      assert body =~ "intro_music.mp3"
     end
   end
 
