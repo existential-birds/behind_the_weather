@@ -1,0 +1,12 @@
+# Ignore everything not needed for the Docker build
+.elixir_ls
+_build
+cover
+deps
+doc
+.git
+log
+node_modules
+test
+tmp
+.env
