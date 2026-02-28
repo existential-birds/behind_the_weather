@@ -9,6 +9,7 @@ defmodule BehindTheWeather.Application do
   def start(_type, _args) do
     children = [
       BehindTheWeatherWeb.Telemetry,
+      {BehindTheWeather.Geocoder, []},
       {DNSCluster, query: Application.get_env(:behind_the_weather, :dns_cluster_query) || :ignore},
       {Phoenix.PubSub, name: BehindTheWeather.PubSub},
       # Start a worker by calling: BehindTheWeather.Worker.start_link(arg)
