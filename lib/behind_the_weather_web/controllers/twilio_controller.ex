@@ -42,7 +42,8 @@ defmodule BehindTheWeatherWeb.TwilioController do
     <?xml version="1.0" encoding="UTF-8"?>
     <Response>
       <Play>#{host}/audio/standby.mp3</Play>
-      <Play loop="0">#{host}/audio/intro_music.mp3</Play>
+      <Play>#{host}/audio/intro_music.mp3</Play>
+      <Play loop="0">#{host}/audio/polycom_hold.mp3</Play>
     </Response>
     """
 
@@ -65,7 +66,8 @@ defmodule BehindTheWeatherWeb.TwilioController do
         <?xml version="1.0" encoding="UTF-8"?>
         <Response>
           <Play>#{host}/audio/standby.mp3</Play>
-          <Play loop="0">#{host}/audio/intro_music.mp3</Play>
+          <Play>#{host}/audio/intro_music.mp3</Play>
+          <Play loop="0">#{host}/audio/polycom_hold.mp3</Play>
         </Response>
         """
 
@@ -173,8 +175,8 @@ defmodule BehindTheWeatherWeb.TwilioController do
   end
 
   defp redirect_call(call_sid, url) do
-    account_sid = Application.get_env(:behind_the_weather, :twilio_account_sid)
-    auth_token = Application.get_env(:behind_the_weather, :twilio_auth_token)
+    account_sid = Application.fetch_env!(:behind_the_weather, :twilio_account_sid)
+    auth_token = Application.fetch_env!(:behind_the_weather, :twilio_auth_token)
 
     api_url = "https://api.twilio.com/2010-04-01/Accounts/#{account_sid}/Calls/#{call_sid}.json"
 

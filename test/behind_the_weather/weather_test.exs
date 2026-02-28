@@ -30,7 +30,7 @@ defmodule BehindTheWeather.WeatherTest do
         }
       }
 
-      result = Weather.parse_forecast(nws_response)
+      assert {:ok, result} = Weather.parse_forecast(nws_response)
 
       assert result.current.name == "Tonight"
       assert result.current.temperature == 61

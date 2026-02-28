@@ -1,4 +1,5 @@
 defmodule BehindTheWeather.PendingForecasts do
+  @moduledoc false
   use GenServer
 
   @table __MODULE__

@@ -11,8 +11,7 @@ defmodule BehindTheWeather.Script do
     case Req.post(@openrouter_url,
            json: body,
            headers: [
-             {"authorization", "Bearer #{api_key}"},
-             {"content-type", "application/json"}
+             {"authorization", "Bearer #{api_key}"}
            ],
            receive_timeout: 10_000
          ) do

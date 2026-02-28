@@ -8,8 +8,9 @@ defmodule BehindTheWeather.Weather do
     with {:ok, point_data} <- fetch_point(lat, lon),
          forecast_url when is_binary(forecast_url) <-
            get_in(point_data, ["properties", "forecast"]),
-         {:ok, forecast_data} <- fetch_forecast(forecast_url) do
-      {:ok, parse_forecast(forecast_data)}
+         {:ok, forecast_data} <- fetch_forecast(forecast_url),
+         {:ok, weather} <- parse_forecast(forecast_data) do
+      {:ok, weather}
     else
       nil -> {:error, :no_forecast_url}
       error -> error
@@ -31,10 +32,10 @@ defmodule BehindTheWeather.Weather do
         }
       end)
 
-    %{
-      current: hd(periods),
-      upcoming: tl(periods)
-    }
+    case periods do
+      [current | upcoming] -> {:ok, %{current: current, upcoming: upcoming}}
+      [] -> {:error, :no_periods}
+    end
   end
 
   defp fetch_point(lat, lon) do

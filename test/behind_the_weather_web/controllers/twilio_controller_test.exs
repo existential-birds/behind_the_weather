@@ -32,6 +32,7 @@ defmodule BehindTheWeatherWeb.TwilioControllerTest do
       assert body =~ "<Play"
       assert body =~ ~s(loop="0")
       assert body =~ "intro_music.mp3"
+      assert body =~ "polycom_hold.mp3"
       assert body =~ "standby.mp3"
     end
 
@@ -53,6 +54,7 @@ defmodule BehindTheWeatherWeb.TwilioControllerTest do
       assert body =~ "<Response>"
       assert body =~ "standby.mp3"
       assert body =~ "intro_music.mp3"
+      assert body =~ "polycom_hold.mp3"
     end
 
     test "returns hold music TwiML for any speech input", %{conn: conn} do
@@ -66,6 +68,7 @@ defmodule BehindTheWeatherWeb.TwilioControllerTest do
       assert body =~ "<Response>"
       assert body =~ "standby.mp3"
       assert body =~ "intro_music.mp3"
+      assert body =~ "polycom_hold.mp3"
     end
   end
 
