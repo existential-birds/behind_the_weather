@@ -10,7 +10,7 @@ defmodule BehindTheWeatherWeb.TwilioControllerTest do
       assert body =~ "<Response>"
       assert body =~ "<Gather"
       assert body =~ ~s(numDigits="5")
-      assert body =~ "<Say"
+      assert body =~ "welcome.mp3"
     end
   end
 
@@ -19,7 +19,7 @@ defmodule BehindTheWeatherWeb.TwilioControllerTest do
       conn = post(conn, "/webhooks/twilio/gather", %{"Digits" => "00000", "CallSid" => "CA123"})
       body = response(conn, 200)
       assert body =~ "<Response>"
-      assert body =~ "<Say"
+      assert body =~ "invalid_zip.mp3"
       assert body =~ "<Redirect"
     end
 
@@ -30,13 +30,13 @@ defmodule BehindTheWeatherWeb.TwilioControllerTest do
       assert body =~ "<Play"
       assert body =~ ~s(loop="0")
       assert body =~ "polycom_hold.mp3"
-      assert body =~ "Stand by"
+      assert body =~ "standby.mp3"
     end
 
     test "returns error TwiML when no digits provided", %{conn: conn} do
       conn = post(conn, "/webhooks/twilio/gather", %{})
       body = response(conn, 200)
-      assert body =~ "Something went wrong"
+      assert body =~ "generic_error.mp3"
       assert body =~ "<Redirect"
     end
   end
@@ -51,7 +51,7 @@ defmodule BehindTheWeatherWeb.TwilioControllerTest do
       body = response(conn, 200)
       assert body =~ "<Play>"
       assert body =~ audio_id
-      assert body =~ "Behind the Weather"
+      assert body =~ "goodbye.mp3"
       assert body =~ "<Hangup/>"
 
       # Verify cleanup
@@ -61,7 +61,7 @@ defmodule BehindTheWeatherWeb.TwilioControllerTest do
     test "returns error TwiML when no pending forecast", %{conn: conn} do
       conn = post(conn, "/webhooks/twilio/forecast", %{"CallSid" => "CA_UNKNOWN"})
       body = response(conn, 200)
-      assert body =~ "something went wrong"
+      assert body =~ "forecast_error.mp3"
       assert body =~ "<Hangup/>"
     end
   end

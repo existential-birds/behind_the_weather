@@ -11,12 +11,14 @@ defmodule BehindTheWeatherWeb.TwilioController do
   alias BehindTheWeather.PendingForecasts
 
   def voice(conn, _params) do
+    host = BehindTheWeatherWeb.Endpoint.url()
+
     twiml = """
     <?xml version="1.0" encoding="UTF-8"?>
     <Response>
-      <Say voice="Polly.Matthew">Welcome to Existential Birds Weather service. Please enter your 5-digit zip code.</Say>
+      <Play>#{host}/audio/welcome.mp3</Play>
       <Gather numDigits="5" action="/webhooks/twilio/gather" method="POST"/>
-      <Say>We didn't receive any input. Goodbye.</Say>
+      <Play>#{host}/audio/no_input.mp3</Play>
       <Hangup/>
     </Response>
     """
@@ -27,16 +29,17 @@ defmodule BehindTheWeatherWeb.TwilioController do
   end
 
   def gather(conn, %{"Digits" => digits, "CallSid" => call_sid}) do
+    host = BehindTheWeatherWeb.Endpoint.url()
+
     case Geocoder.lookup(digits) do
       {:ok, location} ->
-        host = BehindTheWeatherWeb.Endpoint.url()
 
         Task.start(fn -> generate_and_redirect(call_sid, location, host) end)
 
         twiml = """
         <?xml version="1.0" encoding="UTF-8"?>
         <Response>
-          <Say voice="Polly.Matthew">Stand by. Your forecast is being prepared.</Say>
+          <Play>#{host}/audio/standby.mp3</Play>
           <Play loop="0">#{host}/audio/polycom_hold.mp3</Play>
         </Response>
         """
@@ -49,7 +52,7 @@ defmodule BehindTheWeatherWeb.TwilioController do
         twiml = """
         <?xml version="1.0" encoding="UTF-8"?>
         <Response>
-          <Say voice="Polly.Matthew">We couldn't find that zip code. Please try again.</Say>
+          <Play>#{host}/audio/invalid_zip.mp3</Play>
           <Redirect method="POST">/webhooks/twilio/voice</Redirect>
         </Response>
         """
@@ -61,10 +64,12 @@ defmodule BehindTheWeatherWeb.TwilioController do
   end
 
   def gather(conn, _params) do
+    host = BehindTheWeatherWeb.Endpoint.url()
+
     twiml = """
     <?xml version="1.0" encoding="UTF-8"?>
     <Response>
-      <Say voice="Polly.Matthew">Something went wrong. Please try again.</Say>
+      <Play>#{host}/audio/generic_error.mp3</Play>
       <Redirect method="POST">/webhooks/twilio/voice</Redirect>
     </Response>
     """
@@ -86,7 +91,7 @@ defmodule BehindTheWeatherWeb.TwilioController do
         <Response>
           <Play>#{host}/audio/#{audio_id}</Play>
           <Pause length="1"/>
-          <Say voice="Polly.Matthew">Goodbye, and thanks for all the fish.</Say>
+          <Play>#{host}/audio/goodbye.mp3</Play>
           <Hangup/>
         </Response>
         """
@@ -99,7 +104,7 @@ defmodule BehindTheWeatherWeb.TwilioController do
         twiml = """
         <?xml version="1.0" encoding="UTF-8"?>
         <Response>
-          <Say voice="Polly.Matthew">We're sorry, something went wrong preparing your forecast. Please try again later.</Say>
+          <Play>#{host}/audio/forecast_error.mp3</Play>
           <Hangup/>
         </Response>
         """
