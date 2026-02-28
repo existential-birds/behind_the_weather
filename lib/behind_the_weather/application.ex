@@ -12,7 +12,9 @@ defmodule BehindTheWeather.Application do
       {BehindTheWeather.Geocoder, []},
       {BehindTheWeather.AudioStore, []},
       {BehindTheWeather.PendingForecasts, []},
-      {DNSCluster, query: Application.get_env(:behind_the_weather, :dns_cluster_query) || :ignore},
+      {Task.Supervisor, name: BehindTheWeather.TaskSupervisor},
+      {DNSCluster,
+       query: Application.get_env(:behind_the_weather, :dns_cluster_query) || :ignore},
       {Phoenix.PubSub, name: BehindTheWeather.PubSub},
       # Start a worker by calling: BehindTheWeather.Worker.start_link(arg)
       # {BehindTheWeather.Worker, arg},

@@ -12,8 +12,7 @@ defmodule BehindTheWeather.ScriptTest do
           temperature: 61,
           temperature_unit: "F",
           short_forecast: "Patchy Fog",
-          detailed_forecast:
-            "Patchy fog before 7pm. Mostly clear with a low around 61.",
+          detailed_forecast: "Patchy fog before 7pm. Mostly clear with a low around 61.",
           wind_speed: "3 mph",
           wind_direction: "WSW"
         },

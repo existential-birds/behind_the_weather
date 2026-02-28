@@ -2,20 +2,27 @@ defmodule BehindTheWeather.PendingForecasts do
   use GenServer
 
   @table __MODULE__
+  @ttl_ms :timer.minutes(10)
 
   def start_link(_opts) do
     GenServer.start_link(__MODULE__, [], name: __MODULE__)
   end
 
   def store(call_sid, audio_id) do
-    :ets.insert(@table, {call_sid, audio_id})
+    expiry = System.monotonic_time(:millisecond) + @ttl_ms
+    :ets.insert(@table, {call_sid, audio_id, expiry})
     :ok
   end
 
   def lookup(call_sid) do
     case :ets.lookup(@table, call_sid) do
-      [{^call_sid, audio_id}] -> {:ok, audio_id}
-      [] -> :error
+      [{^call_sid, audio_id, expiry}] ->
+        if System.monotonic_time(:millisecond) <= expiry,
+          do: {:ok, audio_id},
+          else: :error
+
+      [] ->
+        :error
     end
   end
 
@@ -27,6 +34,17 @@ defmodule BehindTheWeather.PendingForecasts do
   @impl true
   def init([]) do
     :ets.new(@table, [:named_table, :public, :set])
+    schedule_cleanup()
     {:ok, %{}}
   end
+
+  @impl true
+  def handle_info(:cleanup, state) do
+    now = System.monotonic_time(:millisecond)
+    :ets.select_delete(@table, [{{:_, :_, :"$1"}, [{:<, :"$1", now}], [true]}])
+    schedule_cleanup()
+    {:noreply, state}
+  end
+
+  defp schedule_cleanup, do: Process.send_after(self(), :cleanup, :timer.minutes(1))
 end

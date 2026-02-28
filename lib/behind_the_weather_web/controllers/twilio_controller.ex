@@ -28,13 +28,15 @@ defmodule BehindTheWeatherWeb.TwilioController do
     |> send_resp(200, twiml)
   end
 
-  def gather(conn, %{"Digits" => digits, "CallSid" => call_sid}) do
+  def gather(conn, %{"Digits" => digits, "CallSid" => call_sid})
+      when byte_size(digits) == 5 do
     host = BehindTheWeatherWeb.Endpoint.url()
 
     case Geocoder.lookup(digits) do
       {:ok, location} ->
-
-        Task.start(fn -> generate_and_redirect(call_sid, location, host) end)
+        Task.Supervisor.start_child(BehindTheWeather.TaskSupervisor, fn ->
+          generate_and_redirect(call_sid, location, host)
+        end)
 
         twiml = """
         <?xml version="1.0" encoding="UTF-8"?>
@@ -83,8 +85,12 @@ defmodule BehindTheWeatherWeb.TwilioController do
     host = BehindTheWeatherWeb.Endpoint.url()
 
     case PendingForecasts.lookup(call_sid) do
-      {:ok, audio_id} ->
+      {:ok, audio_id} when is_binary(audio_id) ->
         PendingForecasts.delete(call_sid)
+
+        unless Regex.match?(~r/^[A-Za-z0-9_-]+$/, audio_id) do
+          raise "Invalid audio_id: #{inspect(audio_id)}"
+        end
 
         twiml = """
         <?xml version="1.0" encoding="UTF-8"?>
@@ -124,7 +130,10 @@ defmodule BehindTheWeatherWeb.TwilioController do
       redirect_call(call_sid, "#{host}/webhooks/twilio/forecast")
     else
       {:error, reason} ->
-        Logger.warning("Forecast generation failed for #{location.city}, #{location.state}: #{inspect(reason)}")
+        Logger.warning(
+          "Forecast generation failed for #{location.city}, #{location.state}: #{inspect(reason)}"
+        )
+
         redirect_call(call_sid, "#{host}/webhooks/twilio/forecast")
     end
   end
@@ -148,5 +157,4 @@ defmodule BehindTheWeatherWeb.TwilioController do
         {:error, reason}
     end
   end
-
 end

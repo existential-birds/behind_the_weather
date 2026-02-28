@@ -16,8 +16,13 @@ defmodule BehindTheWeather.AudioStore do
 
   def get(id) when is_binary(id) do
     case :ets.lookup(@table, id) do
-      [{^id, data, _expiry}] -> {:ok, data}
-      [] -> {:error, :not_found}
+      [{^id, data, expiry}] ->
+        if System.monotonic_time(:millisecond) <= expiry,
+          do: {:ok, data},
+          else: {:error, :not_found}
+
+      [] ->
+        {:error, :not_found}
     end
   end
 

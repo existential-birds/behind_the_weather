@@ -6,9 +6,13 @@ defmodule BehindTheWeather.Weather do
 
   def fetch(lat, lon) do
     with {:ok, point_data} <- fetch_point(lat, lon),
-         forecast_url <- get_in(point_data, ["properties", "forecast"]),
+         forecast_url when is_binary(forecast_url) <-
+           get_in(point_data, ["properties", "forecast"]),
          {:ok, forecast_data} <- fetch_forecast(forecast_url) do
       {:ok, parse_forecast(forecast_data)}
+    else
+      nil -> {:error, :no_forecast_url}
+      error -> error
     end
   end
 
