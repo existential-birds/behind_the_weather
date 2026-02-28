@@ -9,6 +9,7 @@ defmodule BehindTheWeatherWeb.TwilioController do
   alias BehindTheWeather.Voice
   alias BehindTheWeather.AudioStore
   alias BehindTheWeather.PendingForecasts
+  alias BehindTheWeather.LocationResolver
 
   def voice(conn, _params) do
     host = BehindTheWeatherWeb.Endpoint.url()
@@ -17,7 +18,7 @@ defmodule BehindTheWeatherWeb.TwilioController do
     <?xml version="1.0" encoding="UTF-8"?>
     <Response>
       <Play>#{host}/audio/welcome.mp3</Play>
-      <Gather numDigits="5" action="/webhooks/twilio/gather" method="POST"/>
+      <Gather input="dtmf speech" numDigits="5" speechTimeout="auto" language="en-US" action="/webhooks/twilio/gather" method="POST"/>
       <Play>#{host}/audio/no_input.mp3</Play>
       <Hangup/>
     </Response>
@@ -26,6 +27,42 @@ defmodule BehindTheWeatherWeb.TwilioController do
     conn
     |> put_resp_content_type("application/xml")
     |> send_resp(200, twiml)
+  end
+
+  def gather(conn, %{"SpeechResult" => speech_text, "CallSid" => call_sid}) do
+    host = BehindTheWeatherWeb.Endpoint.url()
+
+    case LocationResolver.resolve_speech(speech_text) do
+      {:ok, location} ->
+        Task.Supervisor.start_child(BehindTheWeather.TaskSupervisor, fn ->
+          generate_and_redirect(call_sid, location, host)
+        end)
+
+        twiml = """
+        <?xml version="1.0" encoding="UTF-8"?>
+        <Response>
+          <Play>#{host}/audio/standby.mp3</Play>
+          <Play loop="0">#{host}/audio/intro_music.mp3</Play>
+        </Response>
+        """
+
+        conn
+        |> put_resp_content_type("application/xml")
+        |> send_resp(200, twiml)
+
+      {:error, _reason} ->
+        twiml = """
+        <?xml version="1.0" encoding="UTF-8"?>
+        <Response>
+          <Play>#{host}/audio/invalid_zip.mp3</Play>
+          <Redirect method="POST">/webhooks/twilio/voice</Redirect>
+        </Response>
+        """
+
+        conn
+        |> put_resp_content_type("application/xml")
+        |> send_resp(200, twiml)
+    end
   end
 
   def gather(conn, %{"Digits" => digits, "CallSid" => call_sid})
