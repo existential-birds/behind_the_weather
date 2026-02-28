@@ -1,6 +1,8 @@
 defmodule BehindTheWeatherWeb.TwilioController do
   use BehindTheWeatherWeb, :controller
 
+  require Logger
+
   alias BehindTheWeather.Geocoder
   alias BehindTheWeather.Weather
   alias BehindTheWeather.Script
@@ -79,16 +81,20 @@ defmodule BehindTheWeatherWeb.TwilioController do
       |> put_resp_content_type("application/xml")
       |> send_resp(200, twiml)
     else
-      {:error, _reason} ->
+      {:error, reason} ->
+        Logger.warning("Forecast generation failed for #{location.city}, #{location.state}: #{inspect(reason)}")
         fallback_twiml(conn, location)
     end
   end
 
   defp fallback_twiml(conn, location) do
+    city = escape_xml(location.city)
+    state = escape_xml(location.state)
+
     twiml = """
     <?xml version="1.0" encoding="UTF-8"?>
     <Response>
-      <Say voice="Polly.Matthew">We're sorry, we couldn't generate your dramatic forecast for #{location.city}, #{location.state} right now. Please try again later.</Say>
+      <Say voice="Polly.Matthew">We're sorry, we couldn't generate your dramatic forecast for #{city}, #{state} right now. Please try again later.</Say>
       <Hangup/>
     </Response>
     """
@@ -96,5 +102,14 @@ defmodule BehindTheWeatherWeb.TwilioController do
     conn
     |> put_resp_content_type("application/xml")
     |> send_resp(200, twiml)
+  end
+
+  defp escape_xml(value) when is_binary(value) do
+    value
+    |> String.replace("&", "&amp;")
+    |> String.replace("<", "&lt;")
+    |> String.replace(">", "&gt;")
+    |> String.replace("\"", "&quot;")
+    |> String.replace("'", "&apos;")
   end
 end
