@@ -1,4 +1,5 @@
-# Behind the Weather
+
+<img width="1376" height="768" alt="Behind the Weather" src="https://github.com/user-attachments/assets/5aa40b15-650d-41a5-9e2f-f7641bf499b3" />
 
 Phone-based weather report service narrated in the style of VH1's "Behind the Music." Call in, punch in your zip code, and get a dramatic forecast delivered like the greatest story ever told.
 
