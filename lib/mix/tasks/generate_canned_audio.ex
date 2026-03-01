@@ -17,15 +17,34 @@ defmodule Mix.Tasks.GenerateCannedAudio do
   ]
 
   @impl Mix.Task
-  def run(_args) do
+  def run(args) do
+    {opts, _} = OptionParser.parse!(args, strict: [provider: :string])
+
     Mix.Task.run("app.config")
     Application.ensure_all_started(:req)
 
-    output_dir = Path.join([File.cwd!(), "priv", "static", "audio"])
+    provider_name = opts[:provider]
+
+    {provider, dir_name} =
+      if provider_name do
+        dir = BehindTheWeather.Voice.provider_dir(provider_name)
+
+        provider_mod =
+          case provider_name do
+            "elevenlabs" -> BehindTheWeather.Voice.ElevenLabs
+            "fish_audio" -> BehindTheWeather.Voice.FishAudio
+          end
+
+        {provider_mod, dir}
+      else
+        {BehindTheWeather.Voice.provider(), BehindTheWeather.Voice.provider_dir()}
+      end
+
+    output_dir = Path.join([File.cwd!(), "priv", "static", "audio", dir_name])
     File.mkdir_p!(output_dir)
 
-    provider = BehindTheWeather.Voice.provider()
     Mix.shell().info("Using voice provider: #{inspect(provider)}")
+    Mix.shell().info("Output directory: #{output_dir}")
 
     for {filename, text} <- @messages do
       output_path = Path.join(output_dir, filename)

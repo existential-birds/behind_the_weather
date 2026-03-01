@@ -14,13 +14,14 @@ defmodule BehindTheWeatherWeb.TwilioController do
 
   def voice(conn, _params) do
     host = BehindTheWeatherWeb.Endpoint.url()
+    audio = canned_audio_base(host)
 
     twiml = """
     <?xml version="1.0" encoding="UTF-8"?>
     <Response>
-      <Play>#{host}/audio/welcome.mp3</Play>
+      <Play>#{audio}/welcome.mp3</Play>
       <Gather input="dtmf speech" numDigits="5" speechTimeout="auto" language="en-US" action="/webhooks/twilio/gather" method="POST"/>
-      <Play>#{host}/audio/no_input.mp3</Play>
+      <Play>#{audio}/no_input.mp3</Play>
       <Hangup/>
     </Response>
     """
@@ -53,10 +54,12 @@ defmodule BehindTheWeatherWeb.TwilioController do
         send_twiml(conn, hold_music_twiml(host))
 
       {:error, :not_found} ->
+        audio = canned_audio_base(host)
+
         twiml = """
         <?xml version="1.0" encoding="UTF-8"?>
         <Response>
-          <Play>#{host}/audio/invalid_zip.mp3</Play>
+          <Play>#{audio}/invalid_zip.mp3</Play>
           <Redirect method="POST">/webhooks/twilio/voice</Redirect>
         </Response>
         """
@@ -67,11 +70,12 @@ defmodule BehindTheWeatherWeb.TwilioController do
 
   def gather(conn, _params) do
     host = BehindTheWeatherWeb.Endpoint.url()
+    audio = canned_audio_base(host)
 
     twiml = """
     <?xml version="1.0" encoding="UTF-8"?>
     <Response>
-      <Play>#{host}/audio/generic_error.mp3</Play>
+      <Play>#{audio}/generic_error.mp3</Play>
       <Redirect method="POST">/webhooks/twilio/voice</Redirect>
     </Response>
     """
@@ -90,12 +94,14 @@ defmodule BehindTheWeatherWeb.TwilioController do
           raise "Invalid audio_id: #{inspect(audio_id)}"
         end
 
+        audio = canned_audio_base(host)
+
         twiml = """
         <?xml version="1.0" encoding="UTF-8"?>
         <Response>
           <Play>#{host}/audio/#{audio_id}</Play>
           <Pause length="1"/>
-          <Play>#{host}/audio/goodbye.mp3</Play>
+          <Play>#{audio}/goodbye.mp3</Play>
           <Hangup/>
         </Response>
         """
@@ -103,10 +109,12 @@ defmodule BehindTheWeatherWeb.TwilioController do
         send_twiml(conn, twiml)
 
       :error ->
+        audio = canned_audio_base(host)
+
         twiml = """
         <?xml version="1.0" encoding="UTF-8"?>
         <Response>
-          <Play>#{host}/audio/forecast_error.mp3</Play>
+          <Play>#{audio}/forecast_error.mp3</Play>
           <Hangup/>
         </Response>
         """
@@ -122,14 +130,20 @@ defmodule BehindTheWeatherWeb.TwilioController do
   end
 
   defp hold_music_twiml(host) do
+    audio = canned_audio_base(host)
+
     """
     <?xml version="1.0" encoding="UTF-8"?>
     <Response>
-      <Play>#{host}/audio/standby.mp3</Play>
-      <Play>#{host}/audio/intro_music.mp3</Play>
-      <Play loop="0">#{host}/audio/polycom_hold.mp3</Play>
+      <Play>#{audio}/standby.mp3</Play>
+      <Play>#{audio}/intro_music.mp3</Play>
+      <Play loop="0">#{audio}/polycom_hold.mp3</Play>
     </Response>
     """
+  end
+
+  defp canned_audio_base(host) do
+    "#{host}/audio/#{Voice.provider_dir()}"
   end
 
   defp resolve_and_generate(call_sid, speech_text, host) do
