@@ -31,7 +31,7 @@ defmodule Mix.Tasks.GenerateCannedAudio do
       output_path = Path.join(output_dir, filename)
       Mix.shell().info("Generating #{filename}...")
 
-      case provider.synthesize(text) do
+      case provider.synthesize(text, stability: 0.7, similarity_boost: 0.75, style: 0.3) do
         {:ok, audio_data} ->
           File.write!(output_path, audio_data)
           Mix.shell().info("  -> Wrote #{filename} (#{byte_size(audio_data)} bytes)")

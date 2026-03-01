@@ -1,8 +1,10 @@
 defmodule BehindTheWeather.Voice do
   @moduledoc false
 
-  def synthesize(script_text) do
-    provider().synthesize(script_text)
+  def synthesize(script_text), do: synthesize(script_text, [])
+
+  def synthesize(script_text, opts) do
+    provider().synthesize(script_text, opts)
   end
 
   def provider do

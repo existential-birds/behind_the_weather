@@ -33,4 +33,17 @@ defmodule BehindTheWeather.VoiceDispatcherTest do
       assert Voice.provider() == BehindTheWeather.Voice.ElevenLabs
     end
   end
+
+  describe "synthesize/2" do
+    test "passes opts through to the provider" do
+      Application.put_env(
+        :behind_the_weather,
+        :voice_provider,
+        BehindTheWeather.Voice.StubProvider
+      )
+
+      assert {:ok, "stub audio data"} =
+               Voice.synthesize("test text", stability: 0.7, style: 0.3)
+    end
+  end
 end

@@ -4,8 +4,10 @@ defmodule BehindTheWeather.Voice.FishAudio do
 
   @fish_audio_base "https://api.fish.audio/v1/tts"
 
+  def synthesize(script_text), do: synthesize(script_text, [])
+
   @impl true
-  def synthesize(script_text) do
+  def synthesize(script_text, _opts) do
     api_key = Application.fetch_env!(:behind_the_weather, :fish_audio_api_key)
     model_id = Application.get_env(:behind_the_weather, :fish_audio_model_id, "s1")
     body = build_request_body(script_text)
