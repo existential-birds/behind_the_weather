@@ -23,10 +23,20 @@ end
 config :behind_the_weather, BehindTheWeatherWeb.Endpoint,
   http: [port: String.to_integer(System.get_env("PORT", "4777"))]
 
+voice_provider =
+  case System.get_env("VOICE_PROVIDER", "elevenlabs") do
+    "fish_audio" -> BehindTheWeather.Voice.FishAudio
+    _ -> BehindTheWeather.Voice.ElevenLabs
+  end
+
 config :behind_the_weather,
+  voice_provider: voice_provider,
   openrouter_api_key: System.get_env("OPENROUTER_API_KEY"),
   elevenlabs_api_key: System.get_env("ELEVENLABS_API_KEY"),
   elevenlabs_voice_id: System.get_env("ELEVENLABS_VOICE_ID"),
+  fish_audio_api_key: System.get_env("FISH_AUDIO_API_KEY"),
+  fish_audio_model_id: System.get_env("FISH_AUDIO_MODEL_ID"),
+  fish_audio_reference_id: System.get_env("FISH_AUDIO_REFERENCE_ID"),
   twilio_account_sid: System.get_env("TWILIO_ACCOUNT_SID"),
   twilio_auth_token: System.get_env("TWILIO_AUTH_TOKEN") || Application.get_env(:behind_the_weather, :twilio_auth_token)
 
