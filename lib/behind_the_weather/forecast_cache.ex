@@ -14,6 +14,7 @@ defmodule BehindTheWeather.ForecastCache do
 
   def start_link(_opts), do: GenServer.start_link(__MODULE__, [], name: __MODULE__)
 
+  @doc "Looks up a cached forecast for the given coordinates. Returns `{:ok, audio}` on hit, `:miss` on expiry or absence."
   @spec get(number(), number()) :: {:ok, binary()} | :miss
   def get(lat, lon) do
     key = cache_key(lat, lon)
@@ -29,6 +30,7 @@ defmodule BehindTheWeather.ForecastCache do
     end
   end
 
+  @doc "Stores synthesized audio for the given coordinates. TTL defaults to 60 minutes."
   @spec put(number(), number(), binary(), non_neg_integer()) :: :ok
   def put(lat, lon, audio_data, ttl_ms \\ @ttl_ms) when is_binary(audio_data) do
     key = cache_key(lat, lon)
