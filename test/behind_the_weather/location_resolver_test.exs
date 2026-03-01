@@ -1,5 +1,5 @@
 defmodule BehindTheWeather.LocationResolverTest do
-  use ExUnit.Case, async: false
+  use ExUnit.Case, async: true
   alias BehindTheWeather.LocationResolver
 
   describe "parse_zip/1" do

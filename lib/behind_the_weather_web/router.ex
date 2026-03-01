@@ -16,6 +16,7 @@ defmodule BehindTheWeatherWeb.Router do
 
   pipeline :webhook do
     plug :accepts, ["json", "xml", "html"]
+    plug BehindTheWeatherWeb.Plugs.TwilioSignature
   end
 
   scope "/", BehindTheWeatherWeb do

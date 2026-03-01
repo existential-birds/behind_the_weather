@@ -18,8 +18,8 @@ defmodule BehindTheWeather.Script do
       {:ok, %{status: 200, body: %{"choices" => [%{"message" => %{"content" => content}} | _]}}} ->
         {:ok, content}
 
-      {:ok, %{status: status, body: body}} ->
-        {:error, {:openrouter_error, status, body}}
+      {:ok, %{status: status, body: resp_body}} ->
+        {:error, {:openrouter_error, status, resp_body}}
 
       {:error, reason} ->
         {:error, reason}

@@ -2,7 +2,7 @@ defmodule BehindTheWeather.Weather do
   @moduledoc false
 
   @nws_base "https://api.weather.gov"
-  @user_agent {"user-agent", "BehindTheWeather/1.0 (behind-the-weather@example.com)"}
+  @user_agent {"user-agent", "BehindTheWeather/1.0 (legal@existentialbirds.com)"}
 
   def fetch(lat, lon) do
     with {:ok, point_data} <- fetch_point(lat, lon),
@@ -18,23 +18,28 @@ defmodule BehindTheWeather.Weather do
   end
 
   def parse_forecast(response) do
-    periods =
-      get_in(response, ["properties", "periods"])
-      |> Enum.map(fn p ->
-        %{
-          name: p["name"],
-          temperature: p["temperature"],
-          temperature_unit: p["temperatureUnit"],
-          wind_speed: p["windSpeed"],
-          wind_direction: p["windDirection"],
-          short_forecast: p["shortForecast"],
-          detailed_forecast: p["detailedForecast"]
-        }
-      end)
+    case get_in(response, ["properties", "periods"]) do
+      periods when is_list(periods) ->
+        mapped =
+          Enum.map(periods, fn p ->
+            %{
+              name: p["name"],
+              temperature: p["temperature"],
+              temperature_unit: p["temperatureUnit"],
+              wind_speed: p["windSpeed"],
+              wind_direction: p["windDirection"],
+              short_forecast: p["shortForecast"],
+              detailed_forecast: p["detailedForecast"]
+            }
+          end)
 
-    case periods do
-      [current | upcoming] -> {:ok, %{current: current, upcoming: upcoming}}
-      [] -> {:error, :no_periods}
+        case mapped do
+          [current | upcoming] -> {:ok, %{current: current, upcoming: upcoming}}
+          [] -> {:error, :no_periods}
+        end
+
+      _ ->
+        {:error, :no_periods}
     end
   end
 

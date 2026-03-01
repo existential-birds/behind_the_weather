@@ -34,7 +34,7 @@ defmodule BehindTheWeather.PendingForecasts do
 
   @impl true
   def init([]) do
-    :ets.new(@table, [:named_table, :public, :set])
+    :ets.new(@table, [:named_table, :public, :set, read_concurrency: true])
     schedule_cleanup()
     {:ok, %{}}
   end

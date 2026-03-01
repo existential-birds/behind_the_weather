@@ -24,9 +24,7 @@ defmodule BehindTheWeatherWeb.TwilioController do
     </Response>
     """
 
-    conn
-    |> put_resp_content_type("application/xml")
-    |> send_resp(200, twiml)
+    send_twiml(conn, twiml)
   end
 
   def gather(conn, %{"SpeechResult" => speech_text, "CallSid" => call_sid}) do
@@ -38,18 +36,7 @@ defmodule BehindTheWeatherWeb.TwilioController do
       resolve_and_generate(call_sid, speech_text, host)
     end)
 
-    twiml = """
-    <?xml version="1.0" encoding="UTF-8"?>
-    <Response>
-      <Play>#{host}/audio/standby.mp3</Play>
-      <Play>#{host}/audio/intro_music.mp3</Play>
-      <Play loop="0">#{host}/audio/polycom_hold.mp3</Play>
-    </Response>
-    """
-
-    conn
-    |> put_resp_content_type("application/xml")
-    |> send_resp(200, twiml)
+    send_twiml(conn, hold_music_twiml(host))
   end
 
   def gather(conn, %{"Digits" => digits, "CallSid" => call_sid})
@@ -62,18 +49,7 @@ defmodule BehindTheWeatherWeb.TwilioController do
           generate_and_redirect(call_sid, location, host)
         end)
 
-        twiml = """
-        <?xml version="1.0" encoding="UTF-8"?>
-        <Response>
-          <Play>#{host}/audio/standby.mp3</Play>
-          <Play>#{host}/audio/intro_music.mp3</Play>
-          <Play loop="0">#{host}/audio/polycom_hold.mp3</Play>
-        </Response>
-        """
-
-        conn
-        |> put_resp_content_type("application/xml")
-        |> send_resp(200, twiml)
+        send_twiml(conn, hold_music_twiml(host))
 
       {:error, :not_found} ->
         twiml = """
@@ -84,9 +60,7 @@ defmodule BehindTheWeatherWeb.TwilioController do
         </Response>
         """
 
-        conn
-        |> put_resp_content_type("application/xml")
-        |> send_resp(200, twiml)
+        send_twiml(conn, twiml)
     end
   end
 
@@ -101,9 +75,7 @@ defmodule BehindTheWeatherWeb.TwilioController do
     </Response>
     """
 
-    conn
-    |> put_resp_content_type("application/xml")
-    |> send_resp(200, twiml)
+    send_twiml(conn, twiml)
   end
 
   def forecast(conn, %{"CallSid" => call_sid}) do
@@ -127,9 +99,7 @@ defmodule BehindTheWeatherWeb.TwilioController do
         </Response>
         """
 
-        conn
-        |> put_resp_content_type("application/xml")
-        |> send_resp(200, twiml)
+        send_twiml(conn, twiml)
 
       :error ->
         twiml = """
@@ -140,10 +110,25 @@ defmodule BehindTheWeatherWeb.TwilioController do
         </Response>
         """
 
-        conn
-        |> put_resp_content_type("application/xml")
-        |> send_resp(200, twiml)
+        send_twiml(conn, twiml)
     end
+  end
+
+  defp send_twiml(conn, twiml) do
+    conn
+    |> put_resp_content_type("application/xml")
+    |> send_resp(200, twiml)
+  end
+
+  defp hold_music_twiml(host) do
+    """
+    <?xml version="1.0" encoding="UTF-8"?>
+    <Response>
+      <Play>#{host}/audio/standby.mp3</Play>
+      <Play>#{host}/audio/intro_music.mp3</Play>
+      <Play loop="0">#{host}/audio/polycom_hold.mp3</Play>
+    </Response>
+    """
   end
 
   defp resolve_and_generate(call_sid, speech_text, host) do
