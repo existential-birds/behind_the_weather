@@ -2,7 +2,7 @@ defmodule BehindTheWeather.ForecastCacheTest do
   use ExUnit.Case, async: true
   alias BehindTheWeather.ForecastCache
 
-  describe "put/3 and get/2" do
+  describe "put and get" do
     test "stores and retrieves audio by lat/lon" do
       audio = <<0xFF, 0xFB, 0x90, 0x00>>
       :ok = ForecastCache.put(40.7128, -74.0060, audio)
