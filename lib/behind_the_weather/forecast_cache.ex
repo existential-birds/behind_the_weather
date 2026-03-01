@@ -1,0 +1,49 @@
+defmodule BehindTheWeather.ForecastCache do
+  @moduledoc false
+  use GenServer
+
+  @table :forecast_cache
+  @ttl_ms :timer.minutes(60)
+
+  def start_link(_opts), do: GenServer.start_link(__MODULE__, [], name: __MODULE__)
+
+  def get(lat, lon) do
+    key = cache_key(lat, lon)
+
+    case :ets.lookup(@table, key) do
+      [{^key, audio, expiry}] ->
+        if System.monotonic_time(:millisecond) <= expiry,
+          do: {:ok, audio},
+          else: :miss
+
+      [] ->
+        :miss
+    end
+  end
+
+  def put(lat, lon, audio_data) when is_binary(audio_data) do
+    key = cache_key(lat, lon)
+    expiry = System.monotonic_time(:millisecond) + @ttl_ms
+    :ets.insert(@table, {key, audio_data, expiry})
+    :ok
+  end
+
+  defp cache_key(lat, lon), do: {Float.round(lat / 1, 2), Float.round(lon / 1, 2)}
+
+  @impl true
+  def init(_) do
+    :ets.new(@table, [:named_table, :set, :public, read_concurrency: true])
+    schedule_cleanup()
+    {:ok, %{}}
+  end
+
+  @impl true
+  def handle_info(:cleanup, state) do
+    now = System.monotonic_time(:millisecond)
+    :ets.select_delete(@table, [{{:"$1", :_, :"$2"}, [{:<, :"$2", now}], [true]}])
+    schedule_cleanup()
+    {:noreply, state}
+  end
+
+  defp schedule_cleanup, do: Process.send_after(self(), :cleanup, :timer.minutes(5))
+end

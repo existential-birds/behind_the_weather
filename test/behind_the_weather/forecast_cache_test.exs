@@ -16,8 +16,8 @@ defmodule BehindTheWeather.ForecastCacheTest do
     test "rounds coordinates to 2 decimal places for cache key" do
       audio = <<1, 2, 3>>
       :ok = ForecastCache.put(40.7128, -74.0060, audio)
-      # 40.71 rounds same as 40.7128, so this should hit
-      assert {:ok, ^audio} = ForecastCache.get(40.7149, -74.0021)
+      # 40.71 and -74.01 round same as 40.7128 and -74.0060
+      assert {:ok, ^audio} = ForecastCache.get(40.7149, -74.0088)
     end
 
     test "different rounded coordinates are separate entries" do
