@@ -1,5 +1,12 @@
 defmodule BehindTheWeather.ForecastCache do
-  @moduledoc false
+  @moduledoc """
+  Caches synthesized audio forecasts by location to avoid redundant
+  Weather API, LLM script generation, and voice synthesis calls.
+
+  Coordinates are rounded to 2 decimal places (~1.1km resolution)
+  so nearby requests share cache entries. Entries expire after 60
+  minutes, aligning with hourly weather forecast updates.
+  """
   use GenServer
 
   @table :forecast_cache
@@ -28,7 +35,7 @@ defmodule BehindTheWeather.ForecastCache do
     :ok
   end
 
-  defp cache_key(lat, lon), do: {Float.round(lat / 1, 2), Float.round(lon / 1, 2)}
+  defp cache_key(lat, lon), do: {Float.round(lat * 1.0, 2), Float.round(lon * 1.0, 2)}
 
   @impl true
   def init(_) do
@@ -45,5 +52,5 @@ defmodule BehindTheWeather.ForecastCache do
     {:noreply, state}
   end
 
-  defp schedule_cleanup, do: Process.send_after(self(), :cleanup, :timer.minutes(5))
+  defp schedule_cleanup, do: Process.send_after(self(), :cleanup, :timer.minutes(1))
 end

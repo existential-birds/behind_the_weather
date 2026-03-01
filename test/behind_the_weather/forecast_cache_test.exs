@@ -28,5 +28,12 @@ defmodule BehindTheWeather.ForecastCacheTest do
       assert {:ok, ^audio_a} = ForecastCache.get(40.71, -74.00)
       assert {:ok, ^audio_b} = ForecastCache.get(41.88, -87.63)
     end
+
+    test "returns :miss for expired entries" do
+      key = {40.0, -74.0}
+      expired = System.monotonic_time(:millisecond) - 1000
+      :ets.insert(:forecast_cache, {key, <<1, 2, 3>>, expired})
+      assert :miss = ForecastCache.get(40.0, -74.0)
+    end
   end
 end
