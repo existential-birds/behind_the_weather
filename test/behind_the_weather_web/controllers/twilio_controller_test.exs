@@ -5,7 +5,7 @@ defmodule BehindTheWeatherWeb.TwilioControllerTest do
 
   describe "POST /webhooks/twilio/voice" do
     test "returns TwiML with Gather for zip code input (speech and dtmf)", %{conn: conn} do
-      conn = post(conn, "/webhooks/twilio/voice")
+      conn = conn |> sign_twilio("/webhooks/twilio/voice") |> post("/webhooks/twilio/voice")
       body = response(conn, 200)
       assert body =~ "<Response>"
       assert body =~ "<Gather"
@@ -18,7 +18,8 @@ defmodule BehindTheWeatherWeb.TwilioControllerTest do
 
   describe "POST /webhooks/twilio/gather" do
     test "returns error TwiML for invalid zip code", %{conn: conn} do
-      conn = post(conn, "/webhooks/twilio/gather", %{"Digits" => "00000", "CallSid" => "CA123"})
+      params = %{"Digits" => "00000", "CallSid" => "CA123"}
+      conn = conn |> sign_twilio("/webhooks/twilio/gather", params) |> post("/webhooks/twilio/gather", params)
       body = response(conn, 200)
       assert body =~ "<Response>"
       assert body =~ "invalid_zip.mp3"
@@ -26,7 +27,8 @@ defmodule BehindTheWeatherWeb.TwilioControllerTest do
     end
 
     test "returns hold music TwiML for valid zip code", %{conn: conn} do
-      conn = post(conn, "/webhooks/twilio/gather", %{"Digits" => "10001", "CallSid" => "CA456"})
+      params = %{"Digits" => "10001", "CallSid" => "CA456"}
+      conn = conn |> sign_twilio("/webhooks/twilio/gather", params) |> post("/webhooks/twilio/gather", params)
       body = response(conn, 200)
       assert body =~ "<Response>"
       assert body =~ "<Play"
@@ -37,19 +39,15 @@ defmodule BehindTheWeatherWeb.TwilioControllerTest do
     end
 
     test "returns error TwiML when no digits provided", %{conn: conn} do
-      conn = post(conn, "/webhooks/twilio/gather", %{})
+      conn = conn |> sign_twilio("/webhooks/twilio/gather") |> post("/webhooks/twilio/gather")
       body = response(conn, 200)
       assert body =~ "generic_error.mp3"
       assert body =~ "<Redirect"
     end
 
     test "returns hold music TwiML for valid spoken zip code", %{conn: conn} do
-      conn =
-        post(conn, "/webhooks/twilio/gather", %{
-          "SpeechResult" => "10001",
-          "CallSid" => "CA_SPEECH1"
-        })
-
+      params = %{"SpeechResult" => "10001", "CallSid" => "CA_SPEECH1"}
+      conn = conn |> sign_twilio("/webhooks/twilio/gather", params) |> post("/webhooks/twilio/gather", params)
       body = response(conn, 200)
       assert body =~ "<Response>"
       assert body =~ "standby.mp3"
@@ -58,12 +56,8 @@ defmodule BehindTheWeatherWeb.TwilioControllerTest do
     end
 
     test "returns hold music TwiML for any speech input", %{conn: conn} do
-      conn =
-        post(conn, "/webhooks/twilio/gather", %{
-          "SpeechResult" => "asdfghjkl",
-          "CallSid" => "CA_SPEECH2"
-        })
-
+      params = %{"SpeechResult" => "asdfghjkl", "CallSid" => "CA_SPEECH2"}
+      conn = conn |> sign_twilio("/webhooks/twilio/gather", params) |> post("/webhooks/twilio/gather", params)
       body = response(conn, 200)
       assert body =~ "<Response>"
       assert body =~ "standby.mp3"
@@ -78,7 +72,8 @@ defmodule BehindTheWeatherWeb.TwilioControllerTest do
       audio_id = "test-audio-id"
       PendingForecasts.store(call_sid, audio_id)
 
-      conn = post(conn, "/webhooks/twilio/forecast", %{"CallSid" => call_sid})
+      params = %{"CallSid" => call_sid}
+      conn = conn |> sign_twilio("/webhooks/twilio/forecast", params) |> post("/webhooks/twilio/forecast", params)
       body = response(conn, 200)
       assert body =~ "<Play>"
       assert body =~ audio_id
@@ -90,7 +85,8 @@ defmodule BehindTheWeatherWeb.TwilioControllerTest do
     end
 
     test "returns error TwiML when no pending forecast", %{conn: conn} do
-      conn = post(conn, "/webhooks/twilio/forecast", %{"CallSid" => "CA_UNKNOWN"})
+      params = %{"CallSid" => "CA_UNKNOWN"}
+      conn = conn |> sign_twilio("/webhooks/twilio/forecast", params) |> post("/webhooks/twilio/forecast", params)
       body = response(conn, 200)
       assert body =~ "forecast_error.mp3"
       assert body =~ "<Hangup/>"

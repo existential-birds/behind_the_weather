@@ -16,6 +16,8 @@ defmodule BehindTheWeather.LocationResolver do
   end
 
   def resolve_speech(text) when is_binary(text) do
+    text = String.slice(text, 0, 200)
+
     case parse_zip(text) do
       {:ok, zip} ->
         case Geocoder.lookup(zip) do

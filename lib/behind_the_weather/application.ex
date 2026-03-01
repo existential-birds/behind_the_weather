@@ -12,7 +12,7 @@ defmodule BehindTheWeather.Application do
       {BehindTheWeather.Geocoder, []},
       {BehindTheWeather.AudioStore, []},
       {BehindTheWeather.PendingForecasts, []},
-      {Task.Supervisor, name: BehindTheWeather.TaskSupervisor},
+      {Task.Supervisor, name: BehindTheWeather.TaskSupervisor, max_children: 20},
       {DNSCluster,
        query: Application.get_env(:behind_the_weather, :dns_cluster_query) || :ignore},
       {Phoenix.PubSub, name: BehindTheWeather.PubSub},

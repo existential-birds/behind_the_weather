@@ -31,7 +31,25 @@ defmodule BehindTheWeatherWeb.ConnCase do
     end
   end
 
+  @test_auth_token "test_auth_token_12345"
+
   setup _tags do
     {:ok, conn: Phoenix.ConnTest.build_conn()}
+  end
+
+  @doc "Signs a conn for Twilio webhook requests so the signature plug accepts them."
+  def sign_twilio(conn, path, params \\ %{}) do
+    url = "http://www.example.com#{path}"
+
+    data_string =
+      params
+      |> Enum.sort_by(fn {key, _} -> key end)
+      |> Enum.reduce(url, fn {key, val}, acc -> acc <> key <> to_string(val) end)
+
+    signature =
+      :crypto.mac(:hmac, :sha, @test_auth_token, data_string)
+      |> Base.encode64()
+
+    Plug.Conn.put_req_header(conn, "x-twilio-signature", signature)
   end
 end

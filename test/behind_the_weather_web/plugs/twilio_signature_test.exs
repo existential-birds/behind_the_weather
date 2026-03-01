@@ -64,13 +64,14 @@ defmodule BehindTheWeatherWeb.Plugs.TwilioSignatureTest do
     assert conn.status == 403
   end
 
-  test "passes through when auth token is not configured" do
+  test "returns 503 when auth token is not configured" do
     Application.put_env(:behind_the_weather, :twilio_auth_token, nil)
 
     conn =
       build_conn(:post, "/webhooks/twilio/voice", %{})
       |> TwilioSignature.call(TwilioSignature.init([]))
 
-    refute conn.halted
+    assert conn.halted
+    assert conn.status == 503
   end
 end

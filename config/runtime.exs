@@ -28,7 +28,7 @@ config :behind_the_weather,
   elevenlabs_api_key: System.get_env("ELEVENLABS_API_KEY"),
   elevenlabs_voice_id: System.get_env("ELEVENLABS_VOICE_ID"),
   twilio_account_sid: System.get_env("TWILIO_ACCOUNT_SID"),
-  twilio_auth_token: System.get_env("TWILIO_AUTH_TOKEN")
+  twilio_auth_token: System.get_env("TWILIO_AUTH_TOKEN") || Application.get_env(:behind_the_weather, :twilio_auth_token)
 
 if config_env() == :prod do
   # The secret key base is used to sign/encrypt cookies and other secrets.

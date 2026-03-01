@@ -1,5 +1,6 @@
 defmodule BehindTheWeatherWeb.Plugs.TwilioSignature do
   @moduledoc false
+  require Logger
   import Plug.Conn
 
   @behaviour Plug
@@ -12,7 +13,8 @@ defmodule BehindTheWeatherWeb.Plugs.TwilioSignature do
     auth_token = Application.get_env(:behind_the_weather, :twilio_auth_token)
 
     if is_nil(auth_token) or auth_token == "" do
-      conn
+      Logger.warning("TWILIO_AUTH_TOKEN is not configured — rejecting webhook request. Set this env var to enable Twilio webhooks.")
+      conn |> send_resp(503, "Webhook authentication not configured") |> halt()
     else
       validate_signature(conn, auth_token)
     end

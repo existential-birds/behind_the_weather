@@ -7,6 +7,9 @@ config :behind_the_weather, BehindTheWeatherWeb.Endpoint,
   secret_key_base: "oxiLi+18SToNk9IFnh/osxccZ8ZUlJ5Gsu65dJG2fWrfJqjYZM5m0wQDKAKDs/zg",
   server: false
 
+# Configure a test auth token so the Twilio signature plug doesn't reject requests
+config :behind_the_weather, twilio_auth_token: "test_auth_token_12345"
+
 # Print only warnings and errors during test
 config :logger, level: :warning
 
