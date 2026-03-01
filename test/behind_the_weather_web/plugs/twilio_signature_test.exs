@@ -15,9 +15,7 @@ defmodule BehindTheWeatherWeb.Plugs.TwilioSignatureTest do
   defp build_conn(method, path, params) do
     Plug.Test.conn(method, path, URI.encode_query(params))
     |> Plug.Conn.put_req_header("content-type", "application/x-www-form-urlencoded")
-    |> Plug.Parsers.call(
-      Plug.Parsers.init(parsers: [:urlencoded], pass: ["*/*"])
-    )
+    |> Plug.Parsers.call(Plug.Parsers.init(parsers: [:urlencoded], pass: ["*/*"]))
   end
 
   defp sign(url, params, auth_token) do

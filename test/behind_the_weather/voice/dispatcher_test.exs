@@ -18,7 +18,11 @@ defmodule BehindTheWeather.VoiceDispatcherTest do
 
   describe "synthesize/1" do
     test "delegates to the configured provider" do
-      Application.put_env(:behind_the_weather, :voice_provider, BehindTheWeather.Voice.StubProvider)
+      Application.put_env(
+        :behind_the_weather,
+        :voice_provider,
+        BehindTheWeather.Voice.StubProvider
+      )
 
       assert {:ok, "stub audio data"} = Voice.synthesize("test text")
     end

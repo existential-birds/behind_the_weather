@@ -38,7 +38,9 @@ config :behind_the_weather,
   fish_audio_model_id: System.get_env("FISH_AUDIO_MODEL_ID"),
   fish_audio_reference_id: System.get_env("FISH_AUDIO_REFERENCE_ID"),
   twilio_account_sid: System.get_env("TWILIO_ACCOUNT_SID"),
-  twilio_auth_token: System.get_env("TWILIO_AUTH_TOKEN") || Application.get_env(:behind_the_weather, :twilio_auth_token)
+  twilio_auth_token:
+    System.get_env("TWILIO_AUTH_TOKEN") ||
+      Application.get_env(:behind_the_weather, :twilio_auth_token)
 
 if config_env() == :prod do
   # The secret key base is used to sign/encrypt cookies and other secrets.

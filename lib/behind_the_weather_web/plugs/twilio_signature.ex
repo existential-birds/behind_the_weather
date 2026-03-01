@@ -13,7 +13,10 @@ defmodule BehindTheWeatherWeb.Plugs.TwilioSignature do
     auth_token = Application.get_env(:behind_the_weather, :twilio_auth_token)
 
     if is_nil(auth_token) or auth_token == "" do
-      Logger.warning("TWILIO_AUTH_TOKEN is not configured — rejecting webhook request. Set this env var to enable Twilio webhooks.")
+      Logger.warning(
+        "TWILIO_AUTH_TOKEN is not configured — rejecting webhook request. Set this env var to enable Twilio webhooks."
+      )
+
       conn |> send_resp(503, "Webhook authentication not configured") |> halt()
     else
       validate_signature(conn, auth_token)
@@ -49,7 +52,11 @@ defmodule BehindTheWeatherWeb.Plugs.TwilioSignature do
   end
 
   defp build_url(conn) do
-    scheme = to_string(Plug.Conn.get_req_header(conn, "x-forwarded-proto") |> List.first() || conn.scheme)
+    scheme =
+      to_string(
+        Plug.Conn.get_req_header(conn, "x-forwarded-proto") |> List.first() || conn.scheme
+      )
+
     host = conn.host
     port = conn.port
 

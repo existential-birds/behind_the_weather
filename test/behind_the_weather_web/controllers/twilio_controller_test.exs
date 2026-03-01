@@ -19,7 +19,12 @@ defmodule BehindTheWeatherWeb.TwilioControllerTest do
   describe "POST /webhooks/twilio/gather" do
     test "returns error TwiML for invalid zip code", %{conn: conn} do
       params = %{"Digits" => "00000", "CallSid" => "CA123"}
-      conn = conn |> sign_twilio("/webhooks/twilio/gather", params) |> post("/webhooks/twilio/gather", params)
+
+      conn =
+        conn
+        |> sign_twilio("/webhooks/twilio/gather", params)
+        |> post("/webhooks/twilio/gather", params)
+
       body = response(conn, 200)
       assert body =~ "<Response>"
       assert body =~ "invalid_zip.mp3"
@@ -28,7 +33,12 @@ defmodule BehindTheWeatherWeb.TwilioControllerTest do
 
     test "returns hold music TwiML for valid zip code", %{conn: conn} do
       params = %{"Digits" => "10001", "CallSid" => "CA456"}
-      conn = conn |> sign_twilio("/webhooks/twilio/gather", params) |> post("/webhooks/twilio/gather", params)
+
+      conn =
+        conn
+        |> sign_twilio("/webhooks/twilio/gather", params)
+        |> post("/webhooks/twilio/gather", params)
+
       body = response(conn, 200)
       assert body =~ "<Response>"
       assert body =~ "<Play"
@@ -47,7 +57,12 @@ defmodule BehindTheWeatherWeb.TwilioControllerTest do
 
     test "returns hold music TwiML for valid spoken zip code", %{conn: conn} do
       params = %{"SpeechResult" => "10001", "CallSid" => "CA_SPEECH1"}
-      conn = conn |> sign_twilio("/webhooks/twilio/gather", params) |> post("/webhooks/twilio/gather", params)
+
+      conn =
+        conn
+        |> sign_twilio("/webhooks/twilio/gather", params)
+        |> post("/webhooks/twilio/gather", params)
+
       body = response(conn, 200)
       assert body =~ "<Response>"
       assert body =~ "standby.mp3"
@@ -57,7 +72,12 @@ defmodule BehindTheWeatherWeb.TwilioControllerTest do
 
     test "returns hold music TwiML for any speech input", %{conn: conn} do
       params = %{"SpeechResult" => "asdfghjkl", "CallSid" => "CA_SPEECH2"}
-      conn = conn |> sign_twilio("/webhooks/twilio/gather", params) |> post("/webhooks/twilio/gather", params)
+
+      conn =
+        conn
+        |> sign_twilio("/webhooks/twilio/gather", params)
+        |> post("/webhooks/twilio/gather", params)
+
       body = response(conn, 200)
       assert body =~ "<Response>"
       assert body =~ "standby.mp3"
@@ -73,7 +93,12 @@ defmodule BehindTheWeatherWeb.TwilioControllerTest do
       PendingForecasts.store(call_sid, audio_id)
 
       params = %{"CallSid" => call_sid}
-      conn = conn |> sign_twilio("/webhooks/twilio/forecast", params) |> post("/webhooks/twilio/forecast", params)
+
+      conn =
+        conn
+        |> sign_twilio("/webhooks/twilio/forecast", params)
+        |> post("/webhooks/twilio/forecast", params)
+
       body = response(conn, 200)
       assert body =~ "<Play>"
       assert body =~ audio_id
@@ -86,7 +111,12 @@ defmodule BehindTheWeatherWeb.TwilioControllerTest do
 
     test "returns error TwiML when no pending forecast", %{conn: conn} do
       params = %{"CallSid" => "CA_UNKNOWN"}
-      conn = conn |> sign_twilio("/webhooks/twilio/forecast", params) |> post("/webhooks/twilio/forecast", params)
+
+      conn =
+        conn
+        |> sign_twilio("/webhooks/twilio/forecast", params)
+        |> post("/webhooks/twilio/forecast", params)
+
       body = response(conn, 200)
       assert body =~ "forecast_error.mp3"
       assert body =~ "<Hangup/>"
