@@ -1,10 +1,10 @@
-defmodule BehindTheWeather.VoiceTest do
+defmodule BehindTheWeather.Voice.ElevenLabsTest do
   use ExUnit.Case, async: true
-  alias BehindTheWeather.Voice
+  alias BehindTheWeather.Voice.ElevenLabs
 
   describe "build_request_body/1" do
     test "builds ElevenLabs request body from script text" do
-      body = Voice.build_request_body("The weather was about to change everything.")
+      body = ElevenLabs.build_request_body("The weather was about to change everything.")
       assert body.text == "The weather was about to change everything."
       assert body.model_id == "eleven_multilingual_v2"
       assert is_map(body.voice_settings)
