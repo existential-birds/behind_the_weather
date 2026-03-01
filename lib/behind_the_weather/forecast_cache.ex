@@ -14,6 +14,7 @@ defmodule BehindTheWeather.ForecastCache do
 
   def start_link(_opts), do: GenServer.start_link(__MODULE__, [], name: __MODULE__)
 
+  @spec get(number(), number()) :: {:ok, binary()} | :miss
   def get(lat, lon) do
     key = cache_key(lat, lon)
 
@@ -28,14 +29,19 @@ defmodule BehindTheWeather.ForecastCache do
     end
   end
 
-  def put(lat, lon, audio_data) when is_binary(audio_data) do
+  @spec put(number(), number(), binary(), non_neg_integer()) :: :ok
+  def put(lat, lon, audio_data, ttl_ms \\ @ttl_ms) when is_binary(audio_data) do
     key = cache_key(lat, lon)
-    expiry = System.monotonic_time(:millisecond) + @ttl_ms
+    expiry = System.monotonic_time(:millisecond) + ttl_ms
     :ets.insert(@table, {key, audio_data, expiry})
     :ok
   end
 
-  defp cache_key(lat, lon), do: {Float.round(lat * 1.0, 2), Float.round(lon * 1.0, 2)}
+  # Truncate to 2 decimal places for consistent cache keys.
+  # Using trunc instead of Float.round avoids banker's rounding
+  # which can produce different keys at 0.5 boundaries.
+  defp cache_key(lat, lon), do: {trunc_coord(lat), trunc_coord(lon)}
+  defp trunc_coord(val), do: trunc(val * 100) / 100
 
   @impl true
   def init(_) do
@@ -51,6 +57,9 @@ defmodule BehindTheWeather.ForecastCache do
     schedule_cleanup()
     {:noreply, state}
   end
+
+  @impl true
+  def handle_info(_msg, state), do: {:noreply, state}
 
   defp schedule_cleanup, do: Process.send_after(self(), :cleanup, :timer.minutes(1))
 end

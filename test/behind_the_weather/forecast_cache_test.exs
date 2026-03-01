@@ -30,9 +30,8 @@ defmodule BehindTheWeather.ForecastCacheTest do
     end
 
     test "returns :miss for expired entries" do
-      key = {40.0, -74.0}
-      expired = System.monotonic_time(:millisecond) - 1000
-      :ets.insert(:forecast_cache, {key, <<1, 2, 3>>, expired})
+      :ok = ForecastCache.put(40.0, -74.0, <<1, 2, 3>>, 0)
+      Process.sleep(1)
       assert :miss = ForecastCache.get(40.0, -74.0)
     end
   end
