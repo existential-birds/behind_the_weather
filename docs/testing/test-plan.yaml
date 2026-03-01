@@ -1,0 +1,117 @@
+version: 1
+metadata:
+  branch: feat/location-caching
+  base: main
+  generated: "2026-03-01T00:00:00Z"
+  changes_summary: |
+    Adds a ForecastCache GenServer backed by ETS that caches synthesized audio
+    forecasts by location (lat/lon rounded to 2 decimal places, ~1.1km resolution).
+    Entries expire after 60 minutes. The cache is integrated into the Twilio
+    forecast pipeline so that repeated calls from the same location serve cached
+    audio instead of re-fetching weather, generating scripts, and synthesizing voice.
+
+setup:
+  stack:
+    - type: elixir
+      package_manager: mix
+  commands:
+    - mix deps.get
+    - mix phx.server
+  health_checks:
+    - url: http://localhost:4777
+      timeout: 30
+
+tests:
+  # Core functionality: The forecast pipeline with caching
+  - id: TC-01
+    name: "Forecast pipeline serves audio on first call (cache miss)"
+    context: |
+      The primary user-facing entry point is POST /webhooks/twilio/gather,
+      which resolves location and calls generate_and_redirect/3.
+      Changed file: lib/behind_the_weather_web/controllers/twilio_controller.ex
+      On cache miss, the full pipeline runs (Weather -> Script -> Voice -> cache put).
+      This test verifies the core flow still works with caching integrated.
+    steps:
+      - action: curl
+        method: POST
+        url: http://localhost:4777/webhooks/twilio/gather
+        headers:
+          Content-Type: application/x-www-form-urlencoded
+        body: "CallSid=test-cache-miss-001&Digits=10001&FromZip=10001"
+    expected: |
+      Server responds with TwiML (XML). The response should either redirect the
+      call to /webhooks/twilio/forecast (indicating audio was generated and stored)
+      or return a <Say> error message. Logs should show no "cache hit" message
+      for a fresh location.
+
+  - id: TC-02
+    name: "Forecast pipeline serves cached audio on second call (cache hit)"
+    context: |
+      After TC-01 populates the cache for a location, a second call from the
+      same zip code should hit the cache and skip Weather/Script/Voice calls.
+      Changed file: lib/behind_the_weather_web/controllers/twilio_controller.ex
+      The Logger.info "Forecast cache hit" message confirms cache usage.
+    steps:
+      - action: curl
+        method: POST
+        url: http://localhost:4777/webhooks/twilio/gather
+        headers:
+          Content-Type: application/x-www-form-urlencoded
+        body: "CallSid=test-cache-hit-001&Digits=10001&FromZip=10001"
+    expected: |
+      Server responds with TwiML redirecting to /webhooks/twilio/forecast.
+      Logs should show "Forecast cache hit" message for the location. Response
+      should be noticeably faster than TC-01 since Weather/Script/Voice are skipped.
+
+  # Core functionality: Unit tests pass
+  - id: TC-03
+    name: "ForecastCache unit tests pass"
+    context: |
+      New file: test/behind_the_weather/forecast_cache_test.exs
+      Tests cover put/get, cache miss, coordinate rounding, separate entries,
+      and TTL expiry. These validate the cache module in isolation.
+    steps:
+      - action: shell
+        command: "mix test test/behind_the_weather/forecast_cache_test.exs --trace"
+    expected: |
+      All 5 tests pass: stores/retrieves audio, returns :miss for unknown
+      locations, rounds coordinates to 2 decimal places, separates different
+      coordinates, and returns :miss for expired entries.
+
+  - id: TC-04
+    name: "Full test suite passes with ForecastCache in supervision tree"
+    context: |
+      Changed file: lib/behind_the_weather/application.ex
+      ForecastCache was added to the supervision tree. All existing tests
+      must still pass to ensure the new GenServer doesn't interfere.
+    steps:
+      - action: shell
+        command: "mix test --trace"
+    expected: |
+      All tests pass. No failures or errors introduced by adding ForecastCache
+      to the supervision tree.
+
+  # Configuration: Cache starts correctly
+  - id: TC-05
+    name: "ForecastCache GenServer starts and ETS table exists"
+    context: |
+      New file: lib/behind_the_weather/forecast_cache.ex
+      Changed file: lib/behind_the_weather/application.ex
+      The GenServer creates the :forecast_cache ETS table on init.
+      Verifies the process is alive and table is accessible after boot.
+    steps:
+      - action: shell
+        command: |
+          mix run -e '
+            pid = Process.whereis(BehindTheWeather.ForecastCache)
+            IO.puts("Process alive: #{Process.alive?(pid)}")
+            info = :ets.info(:forecast_cache)
+            IO.puts("ETS table exists: #{info != :undefined}")
+            IO.puts("Table type: #{info[:type]}")
+            IO.puts("Read concurrency: #{info[:read_concurrency]}")
+          '
+    expected: |
+      Process alive: true
+      ETS table exists: true
+      Table type: set
+      Read concurrency: true
