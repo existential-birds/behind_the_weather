@@ -3,7 +3,7 @@ defmodule BehindTheWeather.ForecastCache do
   Caches synthesized audio forecasts by location to avoid redundant
   Weather API, LLM script generation, and voice synthesis calls.
 
-  Coordinates are rounded to 2 decimal places (~1.1km resolution)
+  Coordinates are truncated to 2 decimal places (~1.1km resolution)
   so nearby requests share cache entries. Entries expire after 60
   minutes, aligning with hourly weather forecast updates.
   """
@@ -21,7 +21,7 @@ defmodule BehindTheWeather.ForecastCache do
 
     case :ets.lookup(@table, key) do
       [{^key, audio, expiry}] ->
-        if System.monotonic_time(:millisecond) <= expiry,
+        if System.monotonic_time(:millisecond) < expiry,
           do: {:ok, audio},
           else: :miss
 
@@ -32,7 +32,8 @@ defmodule BehindTheWeather.ForecastCache do
 
   @doc "Stores synthesized audio for the given coordinates. TTL defaults to 60 minutes."
   @spec put(number(), number(), binary(), non_neg_integer()) :: :ok
-  def put(lat, lon, audio_data, ttl_ms \\ @ttl_ms) when is_binary(audio_data) do
+  def put(lat, lon, audio_data, ttl_ms \\ @ttl_ms)
+      when is_binary(audio_data) and is_integer(ttl_ms) and ttl_ms >= 0 do
     key = cache_key(lat, lon)
     expiry = System.monotonic_time(:millisecond) + ttl_ms
     :ets.insert(@table, {key, audio_data, expiry})
@@ -55,7 +56,7 @@ defmodule BehindTheWeather.ForecastCache do
   @impl true
   def handle_info(:cleanup, state) do
     now = System.monotonic_time(:millisecond)
-    :ets.select_delete(@table, [{{:"$1", :_, :"$2"}, [{:<, :"$2", now}], [true]}])
+    :ets.select_delete(@table, [{{:"$1", :_, :"$2"}, [{:"=<", :"$2", now}], [true]}])
     schedule_cleanup()
     {:noreply, state}
   end
