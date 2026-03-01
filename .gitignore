@@ -49,3 +49,6 @@ npm-debug.log
 
 # Worktrees
 .worktrees/
+
+# Generated review artifacts
+.review-output.md
