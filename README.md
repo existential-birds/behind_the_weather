@@ -1,26 +1,19 @@
 
 <img width="1376" height="768" alt="Behind the Weather" src="https://github.com/user-attachments/assets/5aa40b15-650d-41a5-9e2f-f7641bf499b3" />
 
-Phone-based weather report service narrated in the style of VH1's "Behind the Music." Call in, punch in your zip code, and get a dramatic forecast delivered like the greatest story ever told.
+_I was reading about the [Shipping Forecast](https://en.wikipedia.org/wiki/Shipping_Forecast) and it
+reminded me of how fascinated I was by the weather information numbers that used to exist when I
+was a kid. I decided to make one myself, with a twist. -ka_
+
+Phone-based weather report service narrated in the style of VH1's "Behind the Music." Call in, punch
+in your zip code, and get a dramatic forecast delivered like the greatest story ever told.
 
 ## How It Works
 
 1. You dial the Twilio phone number
 2. Enter your 5-digit zip code on the keypad
 3. The app geocodes your zip, fetches your forecast from the National Weather Service, generates a dramatic narrator script, and renders it as speech
-4. You hear your weather report in full "Behind the Music" glory
-
-## Stack
-
-| Component | Technology |
-|-----------|------------|
-| Runtime | Elixir / Phoenix |
-| Telephony | Twilio (webhooks + TwiML) |
-| Weather data | NWS API (api.weather.gov) |
-| Geocoding | Bundled zip code database (ETS) |
-| Script generation | OpenRouter API (MiniMax M2.5) |
-| Text-to-speech | ElevenLabs API |
-| HTTP client | Req |
+4. You hear your weather report
 
 ## Setup
 

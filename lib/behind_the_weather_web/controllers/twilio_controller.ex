@@ -10,6 +10,7 @@ defmodule BehindTheWeatherWeb.TwilioController do
   alias BehindTheWeather.AudioStore
   alias BehindTheWeather.PendingForecasts
   alias BehindTheWeather.LocationResolver
+  alias BehindTheWeather.ForecastCache
 
   def voice(conn, _params) do
     host = BehindTheWeatherWeb.Endpoint.url()
@@ -143,13 +144,27 @@ defmodule BehindTheWeatherWeb.TwilioController do
   end
 
   defp generate_and_redirect(call_sid, location, host) do
-    with {:ok, weather} <- Weather.fetch(location.lat, location.lon),
-         {:ok, script_text} <- Script.generate(location, weather),
-         {:ok, audio_data} <- Voice.synthesize(script_text),
-         {:ok, audio_id} <- AudioStore.store(audio_data) do
-      PendingForecasts.store(call_sid, audio_id)
-      redirect_call(call_sid, "#{host}/webhooks/twilio/forecast")
-    else
+    audio_data =
+      case ForecastCache.get(location.lat, location.lon) do
+        {:ok, cached_audio} ->
+          Logger.info("Forecast cache hit for #{location.city}, #{location.state}")
+          {:ok, cached_audio}
+
+        :miss ->
+          with {:ok, weather} <- Weather.fetch(location.lat, location.lon),
+               {:ok, script_text} <- Script.generate(location, weather),
+               {:ok, audio} <- Voice.synthesize(script_text) do
+            ForecastCache.put(location.lat, location.lon, audio)
+            {:ok, audio}
+          end
+      end
+
+    case audio_data do
+      {:ok, audio} ->
+        {:ok, audio_id} = AudioStore.store(audio)
+        PendingForecasts.store(call_sid, audio_id)
+        redirect_call(call_sid, "#{host}/webhooks/twilio/forecast")
+
       {:error, reason} ->
         Logger.warning(
           "Forecast generation failed for #{location.city}, #{location.state}: #{inspect(reason)}"
