@@ -8,7 +8,7 @@ defmodule Mix.Tasks.GenerateCannedAudio do
     {"welcome.mp3", "Please say or enter your zip code."},
     {"no_input.mp3", "We didn't receive any input. Goodbye."},
     {"standby.mp3",
-     "Now, from low-pressure longshot to towering cumulonimbus sensation — here's the story behind the weather."},
+     "Now...from low-pressure longshot...to towering cumulonimbus sensation...here's the story, behind the weather."},
     {"invalid_zip.mp3", "We couldn't find that location. Please try again."},
     {"generic_error.mp3", "Something went wrong. Please try again."},
     {"goodbye.mp3", "Goodbye, and thanks for all the fish."},
