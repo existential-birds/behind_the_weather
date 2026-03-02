@@ -26,19 +26,21 @@ defmodule BehindTheWeather.Voice.FishAudio do
   end
 
   def build_request_body(text) do
+    reference_id = Application.get_env(:behind_the_weather, :fish_audio_reference_id)
+
     request = %{
       "text" => text,
       "format" => "mp3",
       "mp3_bitrate" => 128,
       "chunk_length" => 300,
-      "latency" => "normal"
+      "latency" => "normal",
+      "temperature" => 1.0,
+      "top_p" => 0.7,
+      "prosody" => %{"speed" => 1.0, "volume" => 0}
     }
 
     request =
-      case Application.get_env(:behind_the_weather, :fish_audio_reference_id) do
-        nil -> request
-        ref_id -> Map.put(request, "reference_id", ref_id)
-      end
+      if reference_id, do: Map.put(request, "reference_id", reference_id), else: request
 
     Msgpax.pack!(request, iodata: false)
   end
