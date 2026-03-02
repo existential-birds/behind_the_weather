@@ -5,8 +5,11 @@ defmodule BehindTheWeather.LocationResolver do
 
   alias BehindTheWeather.Geocoder
 
-  @openrouter_url "https://openrouter.ai/api/v1/chat/completions"
+  @default_openrouter_url "https://openrouter.ai/api/v1/chat/completions"
   @model "minimax/minimax-m2.5"
+
+  defp openrouter_url,
+    do: Application.get_env(:behind_the_weather, :openrouter_url, @default_openrouter_url)
 
   def parse_zip(text) when is_binary(text) do
     digits = String.replace(text, ~r/[^\d]/, "")
@@ -77,7 +80,7 @@ defmodule BehindTheWeather.LocationResolver do
       ]
     }
 
-    case Req.post(@openrouter_url,
+    case Req.post(openrouter_url(),
            json: body,
            headers: [
              {"authorization", "Bearer #{api_key}"},

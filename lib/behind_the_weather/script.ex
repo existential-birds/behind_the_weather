@@ -1,9 +1,12 @@
 defmodule BehindTheWeather.Script do
   @moduledoc false
-  @openrouter_url "https://openrouter.ai/api/v1/chat/completions"
+  @default_openrouter_url "https://openrouter.ai/api/v1/chat/completions"
   @model "minimax/minimax-m2.5"
 
   require Logger
+
+  defp openrouter_url,
+    do: Application.get_env(:behind_the_weather, :openrouter_url, @default_openrouter_url)
 
   def generate(location, weather) do
     prompt = build_prompt(location, weather)
@@ -12,7 +15,7 @@ defmodule BehindTheWeather.Script do
 
     Logger.info("Script.generate: requesting script for #{location.city}, #{location.state}")
 
-    case Req.post(@openrouter_url,
+    case Req.post(openrouter_url(),
            json: body,
            headers: [
              {"authorization", "Bearer #{api_key}"},

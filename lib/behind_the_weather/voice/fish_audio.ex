@@ -4,7 +4,10 @@ defmodule BehindTheWeather.Voice.FishAudio do
 
   require Logger
 
-  @fish_audio_base "https://api.fish.audio/v1/tts"
+  @default_fish_audio_base "https://api.fish.audio/v1/tts"
+
+  defp fish_audio_base,
+    do: Application.get_env(:behind_the_weather, :fish_audio_base_url, @default_fish_audio_base)
 
   def synthesize(script_text), do: synthesize(script_text, [])
 
@@ -22,7 +25,7 @@ defmodule BehindTheWeather.Voice.FishAudio do
 
     Logger.info("FishAudio: synthesizing #{byte_size(script_text)} bytes of text")
 
-    case Req.post(@fish_audio_base, body: body, headers: headers, receive_timeout: 30_000) do
+    case Req.post(fish_audio_base(), body: body, headers: headers, receive_timeout: 30_000) do
       {:ok, %{status: 200, body: audio_data}} ->
         Logger.info("FishAudio: success (#{byte_size(audio_data)} bytes)")
         {:ok, audio_data}

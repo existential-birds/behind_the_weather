@@ -3,7 +3,7 @@ defmodule BehindTheWeather.Weather do
 
   require Logger
 
-  @nws_base "https://api.weather.gov"
+  @default_nws_base "https://api.weather.gov"
   @user_agent {"user-agent", "BehindTheWeather/1.0 (legal@existentialbirds.com)"}
 
   def fetch(lat, lon) do
@@ -53,8 +53,10 @@ defmodule BehindTheWeather.Weather do
     end
   end
 
+  defp nws_base, do: Application.get_env(:behind_the_weather, :nws_base_url, @default_nws_base)
+
   defp fetch_point(lat, lon) do
-    url = "#{@nws_base}/points/#{lat},#{lon}"
+    url = "#{nws_base()}/points/#{lat},#{lon}"
     nws_get(url, "points")
   end
 

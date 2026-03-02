@@ -4,9 +4,12 @@ defmodule BehindTheWeather.Voice.ElevenLabs do
 
   require Logger
 
-  @elevenlabs_base "https://api.elevenlabs.io/v1/text-to-speech"
+  @default_elevenlabs_base "https://api.elevenlabs.io/v1/text-to-speech"
 
   @default_voice_settings %{stability: 0.4, similarity_boost: 0.75, style: 0.6}
+
+  defp elevenlabs_base,
+    do: Application.get_env(:behind_the_weather, :elevenlabs_base_url, @default_elevenlabs_base)
 
   def synthesize(script_text), do: synthesize(script_text, [])
 
@@ -14,7 +17,7 @@ defmodule BehindTheWeather.Voice.ElevenLabs do
   def synthesize(script_text, opts) do
     api_key = Application.fetch_env!(:behind_the_weather, :elevenlabs_api_key)
     voice_id = Application.fetch_env!(:behind_the_weather, :elevenlabs_voice_id)
-    url = "#{@elevenlabs_base}/#{voice_id}"
+    url = "#{elevenlabs_base()}/#{voice_id}"
     body = build_request_body(script_text, opts)
 
     Logger.info("ElevenLabs: synthesizing #{byte_size(script_text)} bytes of text")

@@ -257,11 +257,19 @@ defmodule BehindTheWeatherWeb.TwilioController do
     end
   end
 
+  defp twilio_api_base,
+    do:
+      Application.get_env(
+        :behind_the_weather,
+        :twilio_api_base_url,
+        "https://api.twilio.com"
+      )
+
   defp redirect_call(call_sid, url) do
     account_sid = Application.fetch_env!(:behind_the_weather, :twilio_account_sid)
     auth_token = Application.fetch_env!(:behind_the_weather, :twilio_auth_token)
 
-    api_url = "https://api.twilio.com/2010-04-01/Accounts/#{account_sid}/Calls/#{call_sid}.json"
+    api_url = "#{twilio_api_base()}/2010-04-01/Accounts/#{account_sid}/Calls/#{call_sid}.json"
 
     case Req.post(api_url, form: [Url: url, Method: "POST"], auth: {:basic, "#{account_sid}:#{auth_token}"}) do
       {:ok, %{status: status}} when status in 200..299 ->

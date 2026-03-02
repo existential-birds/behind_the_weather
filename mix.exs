@@ -61,7 +61,8 @@ defmodule BehindTheWeather.MixProject do
       {:dns_cluster, "~> 0.2.0"},
       {:bandit, "~> 1.5"},
       {:req, "~> 0.5"},
-      {:msgpax, "~> 2.4"}
+      {:msgpax, "~> 2.4"},
+      {:bypass, "~> 2.1", only: :test}
     ]
   end
 
