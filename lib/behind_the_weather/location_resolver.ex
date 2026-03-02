@@ -1,6 +1,8 @@
 defmodule BehindTheWeather.LocationResolver do
   @moduledoc false
 
+  require Logger
+
   alias BehindTheWeather.Geocoder
 
   @openrouter_url "https://openrouter.ai/api/v1/chat/completions"
@@ -55,6 +57,8 @@ defmodule BehindTheWeather.LocationResolver do
   defp resolve_via_llm(text) do
     api_key = Application.fetch_env!(:behind_the_weather, :openrouter_api_key)
 
+    Logger.info("LocationResolver: resolving speech via LLM: \"#{text}\"")
+
     body = %{
       model: @model,
       messages: [
@@ -76,17 +80,31 @@ defmodule BehindTheWeather.LocationResolver do
     case Req.post(@openrouter_url,
            json: body,
            headers: [
-             {"authorization", "Bearer #{api_key}"}
+             {"authorization", "Bearer #{api_key}"},
+             {"http-referer", "https://github.com/existential-birds/behind_the_weather"},
+             {"x-title", "Behind the Weather"}
            ],
-           receive_timeout: 10_000
+           receive_timeout: 30_000
          ) do
       {:ok, %{status: 200, body: %{"choices" => [%{"message" => %{"content" => content}} | _]}}} ->
-        parse_llm_response(content)
+        Logger.info("LocationResolver: LLM response: #{inspect(content)}")
+        result = parse_llm_response(content)
+        Logger.info("LocationResolver: parsed result: #{inspect(result)}")
+        result
+
+      {:ok, %{status: 200, body: resp_body}} ->
+        Logger.error(
+          "LocationResolver: 200 but unexpected body structure: #{inspect(resp_body)}"
+        )
+
+        {:error, {:openrouter_error, 200, resp_body}}
 
       {:ok, %{status: status, body: resp_body}} ->
+        Logger.error("LocationResolver: OpenRouter returned #{status}: #{inspect(resp_body)}")
         {:error, {:openrouter_error, status, resp_body}}
 
       {:error, reason} ->
+        Logger.error("LocationResolver: request failed: #{inspect(reason)}")
         {:error, reason}
     end
   end

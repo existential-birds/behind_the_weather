@@ -205,6 +205,8 @@ defmodule BehindTheWeatherWeb.TwilioController do
   end
 
   defp generate_and_redirect(call_sid, location, host) do
+    Logger.info("generate_and_redirect: starting for #{location.city}, #{location.state}")
+
     audio_data =
       case ForecastCache.get(location.lat, location.lon) do
         {:ok, cached_audio} ->
@@ -212,22 +214,41 @@ defmodule BehindTheWeatherWeb.TwilioController do
           {:ok, cached_audio}
 
         :miss ->
+          Logger.info("Forecast cache miss, generating fresh forecast")
+
           with {:ok, weather} <- Weather.fetch(location.lat, location.lon),
-               {:ok, script_text} <- Script.generate(location, weather),
-               {:ok, audio} <- Voice.synthesize(script_text) do
-            ForecastCache.put(location.lat, location.lon, audio)
-            {:ok, audio}
+               {:ok, script_text} <- Script.generate(location, weather) do
+            Logger.info("Script generated (#{byte_size(script_text)} bytes), synthesizing voice")
+
+            case Voice.synthesize(script_text) do
+              {:ok, audio} ->
+                Logger.info("Voice synthesis success (#{byte_size(audio)} bytes)")
+                ForecastCache.put(location.lat, location.lon, audio)
+                {:ok, audio}
+
+              {:error, reason} = error ->
+                Logger.error("Voice synthesis failed: #{inspect(reason)}")
+                error
+            end
+          else
+            {:error, reason} = error ->
+              Logger.error(
+                "Pipeline failed before voice synthesis: #{inspect(reason)}"
+              )
+
+              error
           end
       end
 
     case audio_data do
       {:ok, audio} ->
         {:ok, audio_id} = AudioStore.store(audio)
+        Logger.info("Forecast stored as #{audio_id}, redirecting call #{call_sid}")
         PendingForecasts.store(call_sid, audio_id)
         redirect_call(call_sid, "#{host}/webhooks/twilio/forecast")
 
       {:error, reason} ->
-        Logger.warning(
+        Logger.error(
           "Forecast generation failed for #{location.city}, #{location.state}: #{inspect(reason)}"
         )
 

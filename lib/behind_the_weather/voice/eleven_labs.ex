@@ -2,6 +2,8 @@ defmodule BehindTheWeather.Voice.ElevenLabs do
   @moduledoc false
   @behaviour BehindTheWeather.Voice.Provider
 
+  require Logger
+
   @elevenlabs_base "https://api.elevenlabs.io/v1/text-to-speech"
 
   @default_voice_settings %{stability: 0.4, similarity_boost: 0.75, style: 0.6}
@@ -15,10 +17,20 @@ defmodule BehindTheWeather.Voice.ElevenLabs do
     url = "#{@elevenlabs_base}/#{voice_id}"
     body = build_request_body(script_text, opts)
 
+    Logger.info("ElevenLabs: synthesizing #{byte_size(script_text)} bytes of text")
+
     case Req.post(url, json: body, headers: [{"xi-api-key", api_key}], receive_timeout: 30_000) do
-      {:ok, %{status: 200, body: audio_data}} -> {:ok, audio_data}
-      {:ok, %{status: status, body: body}} -> {:error, {:elevenlabs_error, status, body}}
-      {:error, reason} -> {:error, reason}
+      {:ok, %{status: 200, body: audio_data}} ->
+        Logger.info("ElevenLabs: success (#{byte_size(audio_data)} bytes)")
+        {:ok, audio_data}
+
+      {:ok, %{status: status, body: body}} ->
+        Logger.error("ElevenLabs: error #{status}: #{inspect(body)}")
+        {:error, {:elevenlabs_error, status, body}}
+
+      {:error, reason} ->
+        Logger.error("ElevenLabs: request failed: #{inspect(reason)}")
+        {:error, reason}
     end
   end
 

@@ -3,25 +3,38 @@ defmodule BehindTheWeather.Script do
   @openrouter_url "https://openrouter.ai/api/v1/chat/completions"
   @model "minimax/minimax-m2.5"
 
+  require Logger
+
   def generate(location, weather) do
     prompt = build_prompt(location, weather)
     api_key = Application.fetch_env!(:behind_the_weather, :openrouter_api_key)
     body = %{model: @model, messages: [%{role: "user", content: prompt}]}
 
+    Logger.info("Script.generate: requesting script for #{location.city}, #{location.state}")
+
     case Req.post(@openrouter_url,
            json: body,
            headers: [
-             {"authorization", "Bearer #{api_key}"}
+             {"authorization", "Bearer #{api_key}"},
+             {"http-referer", "https://github.com/existential-birds/behind_the_weather"},
+             {"x-title", "Behind the Weather"}
            ],
-           receive_timeout: 10_000
+           receive_timeout: 30_000
          ) do
       {:ok, %{status: 200, body: %{"choices" => [%{"message" => %{"content" => content}} | _]}}} ->
+        Logger.info("Script.generate: success (#{byte_size(content)} bytes)")
         {:ok, content}
 
+      {:ok, %{status: 200, body: resp_body}} ->
+        Logger.error("Script.generate: 200 but unexpected body structure: #{inspect(resp_body)}")
+        {:error, {:openrouter_error, 200, resp_body}}
+
       {:ok, %{status: status, body: resp_body}} ->
+        Logger.error("Script.generate: OpenRouter returned #{status}: #{inspect(resp_body)}")
         {:error, {:openrouter_error, status, resp_body}}
 
       {:error, reason} ->
+        Logger.error("Script.generate: request failed: #{inspect(reason)}")
         {:error, reason}
     end
   end

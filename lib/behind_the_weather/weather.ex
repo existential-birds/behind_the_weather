@@ -1,19 +1,29 @@
 defmodule BehindTheWeather.Weather do
   @moduledoc false
 
+  require Logger
+
   @nws_base "https://api.weather.gov"
   @user_agent {"user-agent", "BehindTheWeather/1.0 (legal@existentialbirds.com)"}
 
   def fetch(lat, lon) do
+    Logger.info("Weather.fetch: fetching forecast for #{lat}, #{lon}")
+
     with {:ok, point_data} <- fetch_point(lat, lon),
          forecast_url when is_binary(forecast_url) <-
            get_in(point_data, ["properties", "forecast"]),
          {:ok, forecast_data} <- fetch_forecast(forecast_url),
          {:ok, weather} <- parse_forecast(forecast_data) do
+      Logger.info("Weather.fetch: success")
       {:ok, weather}
     else
-      nil -> {:error, :no_forecast_url}
-      error -> error
+      nil ->
+        Logger.error("Weather.fetch: no forecast URL in NWS point data")
+        {:error, :no_forecast_url}
+
+      {:error, reason} = error ->
+        Logger.error("Weather.fetch: failed: #{inspect(reason)}")
+        error
     end
   end
 

@@ -2,6 +2,8 @@ defmodule BehindTheWeather.Voice.FishAudio do
   @moduledoc false
   @behaviour BehindTheWeather.Voice.Provider
 
+  require Logger
+
   @fish_audio_base "https://api.fish.audio/v1/tts"
 
   def synthesize(script_text), do: synthesize(script_text, [])
@@ -18,10 +20,20 @@ defmodule BehindTheWeather.Voice.FishAudio do
       {"model", model_id}
     ]
 
+    Logger.info("FishAudio: synthesizing #{byte_size(script_text)} bytes of text")
+
     case Req.post(@fish_audio_base, body: body, headers: headers, receive_timeout: 30_000) do
-      {:ok, %{status: 200, body: audio_data}} -> {:ok, audio_data}
-      {:ok, %{status: status, body: body}} -> {:error, {:fish_audio_error, status, body}}
-      {:error, reason} -> {:error, reason}
+      {:ok, %{status: 200, body: audio_data}} ->
+        Logger.info("FishAudio: success (#{byte_size(audio_data)} bytes)")
+        {:ok, audio_data}
+
+      {:ok, %{status: status, body: body}} ->
+        Logger.error("FishAudio: error #{status}: #{inspect(body)}")
+        {:error, {:fish_audio_error, status, body}}
+
+      {:error, reason} ->
+        Logger.error("FishAudio: request failed: #{inspect(reason)}")
+        {:error, reason}
     end
   end
 
