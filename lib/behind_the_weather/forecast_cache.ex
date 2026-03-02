@@ -4,13 +4,13 @@ defmodule BehindTheWeather.ForecastCache do
   Weather API, LLM script generation, and voice synthesis calls.
 
   Coordinates are truncated to 2 decimal places (~1.1km resolution)
-  so nearby requests share cache entries. Entries expire after 60
-  minutes, aligning with hourly weather forecast updates.
+  so nearby requests share cache entries. Entries expire after 24
+  hours to reduce calls to the slow/flaky NWS API.
   """
   use GenServer
 
   @table :forecast_cache
-  @ttl_ms :timer.minutes(60)
+  @ttl_ms :timer.hours(24)
 
   def start_link(_opts), do: GenServer.start_link(__MODULE__, [], name: __MODULE__)
 
@@ -30,7 +30,7 @@ defmodule BehindTheWeather.ForecastCache do
     end
   end
 
-  @doc "Stores synthesized audio for the given coordinates. TTL defaults to 60 minutes."
+  @doc "Stores synthesized audio for the given coordinates. TTL defaults to 24 hours."
   @spec put(number(), number(), binary(), non_neg_integer()) :: :ok
   def put(lat, lon, audio_data, ttl_ms \\ @ttl_ms)
       when is_binary(audio_data) and is_integer(ttl_ms) and ttl_ms >= 0 do
