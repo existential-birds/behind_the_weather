@@ -40,7 +40,7 @@ defmodule BehindTheWeatherWeb.TwilioController do
         resolve_and_generate(call_sid, speech_text, host)
       rescue
         e ->
-          Logger.error("Background task crashed: #{Exception.message(e)}")
+          Logger.error("Background speech task crashed for call #{call_sid}: #{Exception.message(e)}\n#{Exception.format_stacktrace(__STACKTRACE__)}")
           PendingForecasts.store_failed(call_sid)
           redirect_call(call_sid, "#{host}/webhooks/twilio/forecast")
       end
@@ -62,7 +62,7 @@ defmodule BehindTheWeatherWeb.TwilioController do
             generate_and_redirect(call_sid, location, host)
           rescue
             e ->
-              Logger.error("Background task crashed: #{Exception.message(e)}")
+              Logger.error("Background forecast task crashed for call #{call_sid}: #{Exception.message(e)}\n#{Exception.format_stacktrace(__STACKTRACE__)}")
               PendingForecasts.store_failed(call_sid)
               redirect_call(call_sid, "#{host}/webhooks/twilio/forecast")
           end
@@ -140,6 +140,7 @@ defmodule BehindTheWeatherWeb.TwilioController do
         send_twiml(conn, twiml)
 
       {:ok, :failed} ->
+        Logger.error("Serving forecast_error.mp3 for call #{call_sid}: forecast pipeline failed")
         PendingForecasts.delete(call_sid)
         audio = canned_audio_base(host)
 
@@ -154,6 +155,7 @@ defmodule BehindTheWeatherWeb.TwilioController do
         send_twiml(conn, twiml)
 
       :error ->
+        Logger.error("Serving forecast_error.mp3 for call #{call_sid}: no pending forecast found (expired or never created)")
         audio = canned_audio_base(host)
 
         twiml = """
