@@ -105,7 +105,9 @@ defmodule BehindTheWeatherWeb.TwilioController do
 
     case PendingForecasts.lookup(call_sid) do
       {:ok, audio_id} when is_binary(audio_id) ->
-        PendingForecasts.delete(call_sid)
+        # Don't delete — the TwiML <Redirect> and Twilio API redirect can both
+        # fire, causing duplicate requests. Letting the entry expire naturally
+        # means the second request also finds the audio instead of getting :error.
 
         unless Regex.match?(~r/^[A-Za-z0-9_-]+$/, audio_id) do
           raise "Invalid audio_id: #{inspect(audio_id)}"

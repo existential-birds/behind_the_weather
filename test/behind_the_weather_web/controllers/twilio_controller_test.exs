@@ -106,8 +106,8 @@ defmodule BehindTheWeatherWeb.TwilioControllerTest do
       assert body =~ "goodbye.mp3"
       assert body =~ "<Hangup/>"
 
-      # Verify cleanup
-      assert PendingForecasts.lookup(call_sid) == :error
+      # Entry is kept (not deleted) to handle duplicate Twilio requests
+      assert PendingForecasts.lookup(call_sid) == {:ok, audio_id}
     end
 
     test "returns error TwiML when no pending forecast", %{conn: conn} do
