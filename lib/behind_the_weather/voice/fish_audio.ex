@@ -35,7 +35,7 @@ defmodule BehindTheWeather.Voice.FishAudio do
       "chunk_length" => 300,
       "latency" => "normal",
       "temperature" => 1.0,
-      "top_p" => 0.7,
+      "top_p" => 0.85,
       "prosody" => %{"speed" => 1.0, "volume" => 0}
     }
 
