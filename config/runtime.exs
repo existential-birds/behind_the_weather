@@ -23,6 +23,11 @@ end
 config :behind_the_weather, BehindTheWeatherWeb.Endpoint,
   http: [port: String.to_integer(System.get_env("PORT", "4777"))]
 
+parse_float = fn
+  nil -> nil
+  str -> String.to_float(str)
+end
+
 voice_provider =
   case System.get_env("VOICE_PROVIDER", "elevenlabs") do
     "fish_audio" -> BehindTheWeather.Voice.FishAudio
@@ -41,6 +46,14 @@ config :behind_the_weather,
   twilio_auth_token:
     System.get_env("TWILIO_AUTH_TOKEN") ||
       Application.get_env(:behind_the_weather, :twilio_auth_token)
+
+if temp = parse_float.(System.get_env("FISH_AUDIO_TEMPERATURE")) do
+  config :behind_the_weather, fish_audio_temperature: temp
+end
+
+if top_p = parse_float.(System.get_env("FISH_AUDIO_TOP_P")) do
+  config :behind_the_weather, fish_audio_top_p: top_p
+end
 
 if config_env() == :prod do
   # The secret key base is used to sign/encrypt cookies and other secrets.

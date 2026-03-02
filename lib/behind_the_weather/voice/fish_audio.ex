@@ -40,6 +40,8 @@ defmodule BehindTheWeather.Voice.FishAudio do
 
   def build_request_body(text) do
     reference_id = Application.get_env(:behind_the_weather, :fish_audio_reference_id)
+    temperature = Application.get_env(:behind_the_weather, :fish_audio_temperature, 1.0)
+    top_p = Application.get_env(:behind_the_weather, :fish_audio_top_p, 0.85)
 
     request = %{
       "text" => text,
@@ -47,8 +49,8 @@ defmodule BehindTheWeather.Voice.FishAudio do
       "mp3_bitrate" => 128,
       "chunk_length" => 300,
       "latency" => "normal",
-      "temperature" => 1.0,
-      "top_p" => 0.85,
+      "temperature" => temperature,
+      "top_p" => top_p,
       "prosody" => %{"speed" => 1.0, "volume" => 0}
     }
 
