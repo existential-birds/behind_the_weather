@@ -31,11 +31,19 @@ defmodule BehindTheWeatherWeb.TwilioController do
 
   def gather(conn, %{"SpeechResult" => speech_text, "CallSid" => call_sid}) do
     host = BehindTheWeatherWeb.Endpoint.url()
+    PendingForecasts.store_pending(call_sid)
 
     # Respond immediately with hold music, resolve location in background.
     # LLM resolution can take 10-15s which exceeds Twilio's webhook timeout.
     Task.Supervisor.start_child(BehindTheWeather.TaskSupervisor, fn ->
-      resolve_and_generate(call_sid, speech_text, host)
+      try do
+        resolve_and_generate(call_sid, speech_text, host)
+      rescue
+        e ->
+          Logger.error("Background task crashed: #{Exception.message(e)}")
+          PendingForecasts.store_failed(call_sid)
+          redirect_call(call_sid, "#{host}/webhooks/twilio/forecast")
+      end
     end)
 
     send_twiml(conn, hold_music_twiml(host))
@@ -47,8 +55,17 @@ defmodule BehindTheWeatherWeb.TwilioController do
 
     case Geocoder.lookup(digits) do
       {:ok, location} ->
+        PendingForecasts.store_pending(call_sid)
+
         Task.Supervisor.start_child(BehindTheWeather.TaskSupervisor, fn ->
-          generate_and_redirect(call_sid, location, host)
+          try do
+            generate_and_redirect(call_sid, location, host)
+          rescue
+            e ->
+              Logger.error("Background task crashed: #{Exception.message(e)}")
+              PendingForecasts.store_failed(call_sid)
+              redirect_call(call_sid, "#{host}/webhooks/twilio/forecast")
+          end
         end)
 
         send_twiml(conn, hold_music_twiml(host))
@@ -108,6 +125,34 @@ defmodule BehindTheWeatherWeb.TwilioController do
 
         send_twiml(conn, twiml)
 
+      {:ok, :pending} ->
+        # Still processing — loop back to hold music (skip standby/intro)
+        audio = canned_audio_base(host)
+
+        twiml = """
+        <?xml version="1.0" encoding="UTF-8"?>
+        <Response>
+          <Play loop="3">#{audio}/polycom_hold.mp3</Play>
+          <Redirect method="POST">/webhooks/twilio/forecast</Redirect>
+        </Response>
+        """
+
+        send_twiml(conn, twiml)
+
+      {:ok, :failed} ->
+        PendingForecasts.delete(call_sid)
+        audio = canned_audio_base(host)
+
+        twiml = """
+        <?xml version="1.0" encoding="UTF-8"?>
+        <Response>
+          <Play>#{audio}/forecast_error.mp3</Play>
+          <Hangup/>
+        </Response>
+        """
+
+        send_twiml(conn, twiml)
+
       :error ->
         audio = canned_audio_base(host)
 
@@ -137,7 +182,8 @@ defmodule BehindTheWeatherWeb.TwilioController do
     <Response>
       <Play>#{audio}/standby.mp3</Play>
       <Play>#{audio}/intro_music.mp3</Play>
-      <Play loop="0">#{audio}/polycom_hold.mp3</Play>
+      <Play loop="3">#{audio}/polycom_hold.mp3</Play>
+      <Redirect method="POST">/webhooks/twilio/forecast</Redirect>
     </Response>
     """
   end
@@ -153,6 +199,7 @@ defmodule BehindTheWeatherWeb.TwilioController do
 
       {:error, reason} ->
         Logger.warning("Speech resolution failed for \"#{speech_text}\": #{inspect(reason)}")
+        PendingForecasts.store_failed(call_sid)
         redirect_call(call_sid, "#{host}/webhooks/twilio/forecast")
     end
   end
@@ -184,6 +231,7 @@ defmodule BehindTheWeatherWeb.TwilioController do
           "Forecast generation failed for #{location.city}, #{location.state}: #{inspect(reason)}"
         )
 
+        PendingForecasts.store_failed(call_sid)
         redirect_call(call_sid, "#{host}/webhooks/twilio/forecast")
     end
   end

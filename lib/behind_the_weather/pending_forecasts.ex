@@ -15,11 +15,23 @@ defmodule BehindTheWeather.PendingForecasts do
     :ok
   end
 
+  def store_pending(call_sid) do
+    expiry = System.monotonic_time(:millisecond) + @ttl_ms
+    :ets.insert(@table, {call_sid, :pending, expiry})
+    :ok
+  end
+
+  def store_failed(call_sid) do
+    expiry = System.monotonic_time(:millisecond) + @ttl_ms
+    :ets.insert(@table, {call_sid, :failed, expiry})
+    :ok
+  end
+
   def lookup(call_sid) do
     case :ets.lookup(@table, call_sid) do
-      [{^call_sid, audio_id, expiry}] ->
+      [{^call_sid, value, expiry}] ->
         if System.monotonic_time(:millisecond) <= expiry,
-          do: {:ok, audio_id},
+          do: {:ok, value},
           else: :error
 
       [] ->
