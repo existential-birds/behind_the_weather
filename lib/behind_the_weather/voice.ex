@@ -3,8 +3,7 @@ defmodule BehindTheWeather.Voice do
 
   @provider_dirs %{
     BehindTheWeather.Voice.ElevenLabs => "elevenlabs",
-    BehindTheWeather.Voice.FishAudio => "fish_audio",
-    BehindTheWeather.Voice.StubProvider => "elevenlabs"
+    BehindTheWeather.Voice.FishAudio => "fish_audio"
   }
 
   def synthesize(script_text), do: synthesize(script_text, [])

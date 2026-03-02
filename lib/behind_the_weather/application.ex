@@ -17,8 +17,6 @@ defmodule BehindTheWeather.Application do
       {DNSCluster,
        query: Application.get_env(:behind_the_weather, :dns_cluster_query) || :ignore},
       {Phoenix.PubSub, name: BehindTheWeather.PubSub},
-      # Start a worker by calling: BehindTheWeather.Worker.start_link(arg)
-      # {BehindTheWeather.Worker, arg},
       # Start to serve requests, typically the last entry
       BehindTheWeatherWeb.Endpoint
     ]

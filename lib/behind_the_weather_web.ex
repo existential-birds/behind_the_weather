@@ -30,12 +30,6 @@ defmodule BehindTheWeatherWeb do
     end
   end
 
-  def channel do
-    quote do
-      use Phoenix.Channel
-    end
-  end
-
   def controller do
     quote do
       use Phoenix.Controller, formats: [:html, :json]
@@ -45,22 +39,6 @@ defmodule BehindTheWeatherWeb do
       import Plug.Conn
 
       unquote(verified_routes())
-    end
-  end
-
-  def live_view do
-    quote do
-      use Phoenix.LiveView
-
-      unquote(html_helpers())
-    end
-  end
-
-  def live_component do
-    quote do
-      use Phoenix.LiveComponent
-
-      unquote(html_helpers())
     end
   end
 
@@ -84,11 +62,8 @@ defmodule BehindTheWeatherWeb do
 
       # HTML escaping functionality
       import Phoenix.HTML
-      # Core UI components
-      import BehindTheWeatherWeb.CoreComponents
 
       # Common modules used in templates
-      alias Phoenix.LiveView.JS
       alias BehindTheWeatherWeb.Layouts
 
       # Routes generation with the ~p sigil

@@ -9,8 +9,6 @@ defmodule BehindTheWeather.Voice.FishAudio do
   defp fish_audio_base,
     do: Application.get_env(:behind_the_weather, :fish_audio_base_url, @default_fish_audio_base)
 
-  def synthesize(script_text), do: synthesize(script_text, [])
-
   @impl true
   def synthesize(script_text, _opts) do
     api_key = Application.fetch_env!(:behind_the_weather, :fish_audio_api_key)

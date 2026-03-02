@@ -11,8 +11,6 @@ defmodule BehindTheWeather.Voice.ElevenLabs do
   defp elevenlabs_base,
     do: Application.get_env(:behind_the_weather, :elevenlabs_base_url, @default_elevenlabs_base)
 
-  def synthesize(script_text), do: synthesize(script_text, [])
-
   @impl true
   def synthesize(script_text, opts) do
     api_key = Application.fetch_env!(:behind_the_weather, :elevenlabs_api_key)

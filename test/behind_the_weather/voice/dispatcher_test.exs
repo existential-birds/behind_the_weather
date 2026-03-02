@@ -1,4 +1,4 @@
-defmodule BehindTheWeather.VoiceDispatcherTest do
+defmodule BehindTheWeather.VoiceTest do
   use ExUnit.Case
 
   alias BehindTheWeather.Voice
