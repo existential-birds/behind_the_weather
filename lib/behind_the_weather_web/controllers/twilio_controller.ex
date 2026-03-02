@@ -242,7 +242,7 @@ defmodule BehindTheWeatherWeb.TwilioController do
 
     api_url = "https://api.twilio.com/2010-04-01/Accounts/#{account_sid}/Calls/#{call_sid}.json"
 
-    case Req.post(api_url, form: [Url: url, Method: "POST"], auth: {account_sid, auth_token}) do
+    case Req.post(api_url, form: [Url: url, Method: "POST"], auth: {:basic, "#{account_sid}:#{auth_token}"}) do
       {:ok, %{status: status}} when status in 200..299 ->
         :ok
 
