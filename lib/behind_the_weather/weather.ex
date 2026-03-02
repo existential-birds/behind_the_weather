@@ -55,19 +55,32 @@ defmodule BehindTheWeather.Weather do
 
   defp fetch_point(lat, lon) do
     url = "#{@nws_base}/points/#{lat},#{lon}"
-
-    case Req.get(url, headers: [@user_agent], receive_timeout: 5_000) do
-      {:ok, %{status: 200, body: body}} -> {:ok, body}
-      {:ok, %{status: status}} -> {:error, {:nws_error, status}}
-      {:error, reason} -> {:error, reason}
-    end
+    nws_get(url, "points")
   end
 
   defp fetch_forecast(url) do
-    case Req.get(url, headers: [@user_agent], receive_timeout: 5_000) do
-      {:ok, %{status: 200, body: body}} -> {:ok, body}
-      {:ok, %{status: status}} -> {:error, {:nws_error, status}}
-      {:error, reason} -> {:error, reason}
+    nws_get(url, "forecast")
+  end
+
+  defp nws_get(url, label, retries \\ 2) do
+    case Req.get(url, headers: [@user_agent], receive_timeout: 15_000) do
+      {:ok, %{status: 200, body: body}} ->
+        {:ok, body}
+
+      {:ok, %{status: status}} when status >= 500 and retries > 0 ->
+        Logger.warning("NWS #{label} returned #{status}, retrying (#{retries} left)")
+        Process.sleep(500)
+        nws_get(url, label, retries - 1)
+
+      {:ok, %{status: status}} ->
+        {:error, {:nws_error, status}}
+
+      {:error, %Req.TransportError{reason: :timeout}} when retries > 0 ->
+        Logger.warning("NWS #{label} timed out, retrying (#{retries} left)")
+        nws_get(url, label, retries - 1)
+
+      {:error, reason} ->
+        {:error, reason}
     end
   end
 end
