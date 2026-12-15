@@ -1,6 +1,10 @@
 
 <img width="1376" height="768" alt="Behind the Weather" src="https://github.com/user-attachments/assets/5aa40b15-650d-41a5-9e2f-f7641bf499b3" />
 
+<p align="center">
+  <a href="https://github.com/existential-birds/behind_the_weather/blob/main/mix.exs"><img alt="Application version" src="https://img.shields.io/badge/Version-v0.1.0-FFD64D?style=for-the-badge&amp;logo=github&amp;logoColor=FFD64D&amp;labelColor=16132B"></a>
+</p>
+
 _I was reading about the [Shipping Forecast](https://en.wikipedia.org/wiki/Shipping_Forecast) and it
 reminded me of how fascinated I was by the weather information numbers that used to exist when I
 was a kid. I decided to make one myself, with a twist. -ka_
