@@ -11,18 +11,18 @@ defmodule BehindTheWeather.Voice.FishAudioTest do
       assert decoded["format"] == "mp3"
       assert decoded["mp3_bitrate"] == 128
       assert decoded["temperature"] == 1.0
-      assert decoded["top_p"] == 0.85
+      assert decoded["top_p"] == 0.9
     end
 
     test "uses configured temperature and top_p" do
       Application.put_env(:behind_the_weather, :fish_audio_temperature, 0.9)
-      Application.put_env(:behind_the_weather, :fish_audio_top_p, 0.9)
+      Application.put_env(:behind_the_weather, :fish_audio_top_p, 0.85)
 
       body = FishAudio.build_request_body("Hello world.")
       {:ok, decoded} = Msgpax.unpack(body)
 
       assert decoded["temperature"] == 0.9
-      assert decoded["top_p"] == 0.9
+      assert decoded["top_p"] == 0.85
     after
       Application.delete_env(:behind_the_weather, :fish_audio_temperature)
       Application.delete_env(:behind_the_weather, :fish_audio_top_p)
